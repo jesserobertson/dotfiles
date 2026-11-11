@@ -119,10 +119,6 @@ if ([System.Environment]::UserInteractive)
             Set-Content -Path $starshipCache -Value $initScript
         }
         . $starshipCache
-        # starship's init overrides -ViModeIndicator with a script handler that calls
-        # InvokePrompt on every mode change (Esc), redrawing the multi-line prompt.
-        # Restore the cursor-shape indicator set above.
-        Set-PSReadLineOption -ViModeIndicator Cursor
         $global:Prompts.Starship = $function:prompt
         $global:Prompts.StarshipShort = { &starship prompt --profile short }
         Switch-Prompt -prompt Starship
