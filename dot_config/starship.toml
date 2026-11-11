@@ -22,5 +22,15 @@ disabled = true
 [package]
 disabled = true
 
+# Disabled: starship shells out to git.exe for this on every prompt. On Windows that
+# process spawn dominates prompt time (~700ms -> ~270ms median in a repo). git_branch
+# stays on; it reads the repo directly.
 [git_status]
-ignore_submodules = true
+disabled = true
+
+# Same chevron in every vi mode (vimcmd_symbol defaults to ❮, which would flip
+# the arrow and trigger a prompt redraw); only the colour changes on error.
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❯](bold green)"

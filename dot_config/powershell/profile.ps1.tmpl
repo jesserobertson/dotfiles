@@ -108,17 +108,31 @@ if ([System.Environment]::UserInteractive)
     $starshipCmd = Get-Command 'starship' -ErrorAction SilentlyContinue
     if ($starshipCmd)
     {
-        $starshipMtime = (Get-Item $starshipCmd.Source).LastWriteTimeUtc.Ticks
-        $starshipCache = [IO.Path]::Combine($env:XDG_CACHE_HOME, 'powershell', "starship_init_$starshipMtime.ps1")
+        # Key the cache on the real binary: a scoop shim's own mtime never changes on upgrade.
+        $starshipBin = $starshipCmd.Source
+        $starshipShim = [IO.Path]::ChangeExtension($starshipBin, '.shim')
+        if (Test-Path $starshipShim)
+        {
+            $shimTarget = (Select-String -Path $starshipShim -Pattern '^\s*path\s*=\s*"?([^"]+?)"?\s*$').Matches.Groups[1].Value
+            if ($shimTarget -and (Test-Path $shimTarget)) { $starshipBin = $shimTarget }
+        }
+        $starshipMtime = (Get-Item $starshipBin).LastWriteTimeUtc.Ticks
+        $starshipCache = [IO.Path]::Combine($env:XDG_CACHE_HOME, 'powershell', "starship_full_init_$starshipMtime.ps1")
         if (-not (Test-Path $starshipCache))
         {
-            $initScript = & starship init powershell
-            $cacheDir = Split-Path $starshipCache
-            if (-not (Test-Path $cacheDir)) { [void](New-Item -ItemType Directory -Path $cacheDir -Force) }
-            Get-ChildItem $cacheDir -Filter 'starship_init_*.ps1' | Remove-Item -Force
-            Set-Content -Path $starshipCache -Value $initScript
+            # --print-full-init emits the whole script; plain `starship init powershell` only
+            # emits a stub that re-runs this command (a process spawn) in every new shell.
+            $initScript = (& starship init powershell --print-full-init | Out-String)
+            if ($initScript.Trim())
+            {
+                $cacheDir = Split-Path $starshipCache
+                if (-not (Test-Path $cacheDir)) { [void](New-Item -ItemType Directory -Path $cacheDir -Force) }
+                Get-ChildItem $cacheDir -Filter 'starship_*init_*.ps1' | Remove-Item -Force
+                Set-Content -Path $starshipCache -Value $initScript
+            }
         }
-        . $starshipCache
+        if (Test-Path $starshipCache) { . $starshipCache }
+        else { Invoke-Expression (& starship init powershell --print-full-init | Out-String) }
         # starship's init swaps -ViModeIndicator for a script handler that calls
         # InvokePrompt on every mode change (Esc), flashing the multi-line prompt.
         # Re-apply the cursor indicator so the prompt stays static; the arrow
