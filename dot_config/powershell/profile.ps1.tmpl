@@ -138,6 +138,47 @@ if ([System.Environment]::UserInteractive)
         # Re-apply the cursor indicator so the prompt stays static; the arrow
         # does not change with vi mode, the cursor shape does.
         Set-PSReadLineOption -ViModeIndicator Cursor
+        # Opening a git repo costs starship ~285ms per prompt on Windows, so the git_* modules
+        # are disabled (see starship.toml.tmpl). Read the branch here instead -- a few file
+        # reads in-process -- and let starship show it via its env_var module. Starship calls
+        # this hook by name at the start of every prompt, after saving $? / $LASTEXITCODE.
+        function global:Invoke-Starship-PreCommand
+        {
+            $branch = $null
+            try
+            {
+                if ($PWD.Provider.Name -eq 'FileSystem')
+                {
+                    $dir = $PWD.ProviderPath
+                    $head = $null
+                    while ($dir)
+                    {
+                        $git = [IO.Path]::Combine($dir, '.git')
+                        if ([IO.Directory]::Exists($git))
+                        {
+                            $head = [IO.Path]::Combine($git, 'HEAD')
+                            break
+                        }
+                        if ([IO.File]::Exists($git))
+                        {
+                            # worktree / submodule: .git is a file reading "gitdir: <path>"
+                            $target = ([IO.File]::ReadAllText($git).Trim()) -replace '^gitdir:\s*', ''
+                            if (-not [IO.Path]::IsPathRooted($target)) { $target = [IO.Path]::GetFullPath([IO.Path]::Combine($dir, $target)) }
+                            $head = [IO.Path]::Combine($target, 'HEAD')
+                            break
+                        }
+                        $dir = [IO.Path]::GetDirectoryName($dir)
+                    }
+                    if ($head -and [IO.File]::Exists($head))
+                    {
+                        $line = [IO.File]::ReadAllText($head).Trim()
+                        $branch = if ($line -match '^ref:\s*refs/heads/(.+)$') { $Matches[1] }
+                                  elseif ($line.Length -ge 7) { $line.Substring(0, 7) }  # detached HEAD
+                    }
+                }
+            } catch { $branch = $null }
+            $env:STARSHIP_GIT_BRANCH = $branch
+        }
         $global:Prompts.Starship = $function:prompt
         $global:Prompts.StarshipShort = { &starship prompt --profile short }
         Switch-Prompt -prompt Starship
