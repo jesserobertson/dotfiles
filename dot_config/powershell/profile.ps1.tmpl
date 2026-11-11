@@ -119,6 +119,11 @@ if ([System.Environment]::UserInteractive)
             Set-Content -Path $starshipCache -Value $initScript
         }
         . $starshipCache
+        # starship's init swaps -ViModeIndicator for a script handler that calls
+        # InvokePrompt on every mode change (Esc), flashing the multi-line prompt.
+        # Re-apply the cursor indicator so the prompt stays static; the arrow
+        # does not change with vi mode, the cursor shape does.
+        Set-PSReadLineOption -ViModeIndicator Cursor
         $global:Prompts.Starship = $function:prompt
         $global:Prompts.StarshipShort = { &starship prompt --profile short }
         Switch-Prompt -prompt Starship
