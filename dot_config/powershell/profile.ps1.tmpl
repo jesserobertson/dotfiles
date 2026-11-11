@@ -98,7 +98,8 @@ if ([System.Environment]::UserInteractive)
     Import-Module PSReadLine
     Set-PSReadLineOption -PredictionSource History
     Set-PSReadLineOption -PredictionViewStyle InlineView
-    Set-PSReadLineOption -EditMode Windows
+    Set-PSReadLineOption -EditMode Vi
+    Set-PSReadLineOption -ViModeIndicator Cursor  # block cursor in normal mode, bar in insert
 
     # Load completions
     . "$PSScriptRoot/completions.ps1"
@@ -118,6 +119,10 @@ if ([System.Environment]::UserInteractive)
             Set-Content -Path $starshipCache -Value $initScript
         }
         . $starshipCache
+        # starship's init overrides -ViModeIndicator with a script handler that calls
+        # InvokePrompt on every mode change (Esc), redrawing the multi-line prompt.
+        # Restore the cursor-shape indicator set above.
+        Set-PSReadLineOption -ViModeIndicator Cursor
         $global:Prompts.Starship = $function:prompt
         $global:Prompts.StarshipShort = { &starship prompt --profile short }
         Switch-Prompt -prompt Starship
