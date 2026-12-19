@@ -94,6 +94,10 @@
   ssh_auth_sock = {{ joinPath .chezmoi.homeDir "Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" | quote }}
   {{- else if eq .chezmoi.os "windows" }}
   ssh_auth_sock = "\\\\.\\pipe\\openssh-ssh-agent"
+  {{- else if stat (joinPath .chezmoi.homeDir ".1password/agent.sock") }}
+  {{- /* Linux with 1Password desktop's SSH agent enabled. Checked at render
+         time so CI/containers/servers without it keep their own agent. */}}
+  ssh_auth_sock = {{ joinPath .chezmoi.homeDir ".1password/agent.sock" | quote }}
   {{- else }}
   ssh_auth_sock = ""
   {{- end }}

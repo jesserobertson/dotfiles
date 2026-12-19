@@ -31,7 +31,7 @@ Tests mirror this: `test-bootstrap.sh` runs both `chezmoi init --apply` and then
 All template data lives in `.chezmoi.toml.tmpl`. Key variables:
 - `.editor` — default shell editor (currently `hx` / helix)
 - `.homebrew_prefix` — `/opt/homebrew` (macOS arm64), `/usr/local` (macOS x86), `/home/linuxbrew/.linuxbrew` (Linux)
-- `.ssh_auth_sock` — 1Password agent path; **empty string on Linux** so always guard with `{{- if .ssh_auth_sock }}`
+- `.ssh_auth_sock` — 1Password agent path; on Linux it's `~/.1password/agent.sock` **only if that socket exists at render time** (1Password desktop with SSH agent enabled), otherwise empty — so always guard with `{{- if .ssh_auth_sock }}`. Re-run `chezmoi init` after enabling the agent to pick it up
 - `.cargo_home` — `~/.local/share/cargo` (not `~/.cargo`). True on Windows too, but only
   because rust installs via `scripts/install-rust.ps1` (`rustup-init.exe` directly) instead
   of `scoop install rustup` — scoop's rustup package hardcodes CARGO_HOME/RUSTUP_HOME to its
