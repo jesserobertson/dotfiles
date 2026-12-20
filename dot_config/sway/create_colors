@@ -1,0 +1,7 @@
+# Fallback palette (Orion-ish). Overwritten by: wallust run <image>
+set $bg     #0d1020
+set $fg     #e6dcf0
+set $accent #c75fa8
+set $alt    #e0a35a
+set $urgent #e5484d
+set $muted  #5c5f7a

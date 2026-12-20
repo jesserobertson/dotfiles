@@ -1,0 +1,10 @@
+/* Fallback palette (Orion-ish). Overwritten by: wallust run <image> */
+@define-color bg #0d1020;
+@define-color fg #e6dcf0;
+@define-color accent #c75fa8;
+@define-color alt #e0a35a;
+@define-color urgent #e5484d;
+@define-color ok #5fb3a1;
+@define-color warn #e0a35a;
+@define-color cool #6fb6e0;
+@define-color muted #5c5f7a;

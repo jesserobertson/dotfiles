@@ -17,7 +17,6 @@
 01-install-rust.fish
 02-install-crates.fish
 03-install-extras.sh
-.config/sway
 {{ end -}}
 
 # Skip Windows-only files on non-Windows
@@ -26,6 +25,13 @@
 .config/powershell
 AppData/Roaming/alacritty
 07-setup-powershell.ps1
+{{ end -}}
+
+# Sway desktop (sway, waybar, wallust) is Linux-only
+{{- if ne .chezmoi.os "linux" }}
+.config/sway
+.config/waybar
+.config/wallust
 {{ end -}}
 
 # rustup is a heavy, opt-in toolchain (not a brew formula, so it's gated here
