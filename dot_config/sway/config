@@ -39,6 +39,38 @@ output * bg ~/Pictures/wallpapers/roman-orion.jpg fill
 #
 # You can get the names of your outputs by running: swaymsg -t get_outputs
 
+### Appearance
+#
+# Colours come from wallust (~/.config/wallust/templates/sway). The defaults
+# below are an Orion-ish fallback so sway still starts before wallust has run;
+# the include then overrides them. Regenerate with:
+#   wallust run ~/Pictures/wallpapers/roman-orion.jpg && swaymsg reload
+set $bg     #0d1020
+set $fg     #e6dcf0
+set $accent #c75fa8
+set $alt    #e0a35a
+set $urgent #e5484d
+set $muted  #5c5f7a
+include ~/.config/sway/colors
+
+font pango:FiraCode Nerd Font 10
+
+default_border pixel 2
+default_floating_border pixel 2
+titlebar_padding 6 3
+hide_edge_borders smart
+gaps inner 6
+gaps outer 0
+smart_gaps on
+
+#                       border   background text   indicator child_border
+client.focused          $accent  $accent    $bg    $alt      $accent
+client.focused_inactive $muted   $bg        $fg    $muted    $muted
+client.unfocused        $bg      $bg        $muted $bg       $bg
+client.urgent           $urgent  $urgent    $bg    $urgent   $urgent
+client.placeholder      $bg      $bg        $fg    $bg       $bg
+client.background       $bg
+
 ### Idle configuration
 #
 # Example configuration:
