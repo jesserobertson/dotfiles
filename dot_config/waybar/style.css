@@ -5,7 +5,7 @@
 @import "colors.css";
 
 * {
-    font-family: "FiraCode Nerd Font", sans-serif;
+    font-family: "FiraCode Nerd Font Propo", "FiraCode Nerd Font", sans-serif;
     font-size: 13px;
     min-height: 0;
 }
