@@ -50,13 +50,18 @@ if type -q rustup
         end
     end
 
-    # miri: nightly-only undefined-behaviour checker
-    if not rustup component list --toolchain nightly 2>/dev/null | grep -q '^miri.*(installed)'
-        echo "Installing miri component on nightly..."
-        rustup component add miri --toolchain nightly
-    else
-        echo "miri component already installed"
+    # Components the project tools need: llvm-tools for cargo-llvm-cov, miri
+    # (nightly only) for undefined-behaviour checks.
+    function ensure_component --argument-names toolchain component
+        if rustup component list --toolchain $toolchain 2>/dev/null | grep -q "^$component.*(installed)"
+            echo "$component component already installed on $toolchain"
+        else
+            echo "Installing $component component on $toolchain..."
+            rustup component add $component --toolchain $toolchain
+        end
     end
+    ensure_component stable llvm-tools
+    ensure_component nightly miri
 
     echo "Rust toolchain check complete!"
 else

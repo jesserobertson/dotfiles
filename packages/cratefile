@@ -21,7 +21,7 @@ bacon@3.18.0
 # hyperfine: benchmarking tool
 hyperfine@1.19.0
 # cargo-nextest: next-generation test runner
-cargo-nextest@0.9.105
+cargo-nextest@0.9.154
 # cargo-audit: audit dependencies for security vulnerabilities
 cargo-audit@0.21.2
 # cargo-outdated: check for outdated dependencies

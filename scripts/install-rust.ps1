@@ -161,6 +161,19 @@ if ($MyInvocation.InvocationName -ne '.') {
             }
         }
 
+        # Components the project tools need: llvm-tools for cargo-llvm-cov, miri
+        # (nightly only) for undefined-behaviour checks.
+        foreach ($pair in @(@("stable", "llvm-tools"), @("nightly", "miri"))) {
+            $toolchain, $component = $pair
+            $installed = @(rustup component list --toolchain $toolchain) -match "^$component.*\(installed\)"
+            if ($installed) {
+                Write-Host "$component component already installed on $toolchain"
+            } else {
+                Write-Host "Installing $component component on $toolchain..."
+                rustup component add $component --toolchain $toolchain
+            }
+        }
+
         Write-Host "Rust toolchain check complete!"
     } else {
         Write-Warning "rustup not found, skipping Rust toolchain installation"
