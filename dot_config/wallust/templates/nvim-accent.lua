@@ -5,6 +5,13 @@ return {
   base01 = "{{background | lighten(0.06)}}",
   base02 = "{{background | lighten(0.12)}}",
   base05 = "{{foreground}}",
-  base0D = "{{color12}}",
-  base0E = "{{color13}}",
+  base03 = "{{color8}}",                       -- comments
+  base09 = "{{color5 | lighten(0.2)}}",        -- constants, numbers
+  base0A = "{{color11 | lighten(0.3)}}",       -- types
+  base0B = "{{color13 | blend(foreground)}}",  -- strings (also diff-add)
+  base0C = "{{color6 | lighten(0.25)}}",       -- operators, escapes, regex
+  base0D = "{{color14}}",                      -- functions
+  base0E = "{{color13}}",                      -- keywords
+  base0F = "{{color3 | lighten(0.35)}}",       -- macros, attributes
+  -- base08 (errors, builtins) stays the ANSI red from wallust_palette.lua
 }

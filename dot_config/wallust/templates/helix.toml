@@ -54,48 +54,48 @@ hint = "cyan"
 "diff.minus" = "red"
 "diff.delta" = "yellow"
 
-comment = { fg = "grey", modifiers = ["italic"] }
-keyword = "alt"
-"keyword.control" = { fg = "alt", modifiers = ["bold"] }
-"keyword.function" = "alt"
-"keyword.storage" = "alt"
-operator = "cyan"
+comment = { fg = "s_comment", modifiers = ["italic"] }
+keyword = "s_kw"
+"keyword.control" = { fg = "s_kw", modifiers = ["bold"] }
+"keyword.function" = "s_kw"
+"keyword.storage" = "s_kw"
+operator = "s_op"
 punctuation = "fg_dim"
-"punctuation.special" = "cyan"
+"punctuation.special" = "s_op"
 variable = "fg"
-"variable.builtin" = { fg = "red", modifiers = ["italic"] }
-"variable.parameter" = { fg = "orange", modifiers = ["italic"] }
-"variable.other.member" = "blue"
-constant = "orange"
-"constant.builtin" = { fg = "orange", modifiers = ["bold"] }
-"constant.numeric" = "orange"
-"constant.character.escape" = "cyan"
-string = "green"
-"string.special" = "cyan"
-"string.regexp" = "cyan"
-type = "yellow"
-"type.builtin" = { fg = "yellow", modifiers = ["italic"] }
-"type.enum.variant" = "orange"
-constructor = "yellow"
-function = "accent"
-"function.builtin" = { fg = "accent", modifiers = ["italic"] }
-"function.macro" = "magenta"
-attribute = "magenta"
-namespace = "yellow"
-label = "alt"
-tag = "accent"
-special = "cyan"
+"variable.builtin" = { fg = "s_builtin", modifiers = ["italic"] }
+"variable.parameter" = { fg = "s_const", modifiers = ["italic"] }
+"variable.other.member" = "s_member"
+constant = "s_const"
+"constant.builtin" = { fg = "s_const", modifiers = ["bold"] }
+"constant.numeric" = "s_const"
+"constant.character.escape" = "s_op"
+string = "s_str"
+"string.special" = "s_op"
+"string.regexp" = "s_op"
+type = "s_type"
+"type.builtin" = { fg = "s_type", modifiers = ["italic"] }
+"type.enum.variant" = "s_const"
+constructor = "s_type"
+function = "s_fn"
+"function.builtin" = { fg = "s_fn", modifiers = ["italic"] }
+"function.macro" = "s_macro"
+attribute = "s_macro"
+namespace = "s_type"
+label = "s_kw"
+tag = "s_fn"
+special = "s_op"
 
 "markup.heading" = { fg = "accent", modifiers = ["bold"] }
 "markup.heading.marker" = "grey"
-"markup.list" = "alt"
+"markup.list" = "s_kw"
 "markup.bold" = { modifiers = ["bold"] }
 "markup.italic" = { modifiers = ["italic"] }
 "markup.strikethrough" = { modifiers = ["crossed_out"] }
 "markup.link.url" = { fg = "blue", modifiers = ["underlined"] }
 "markup.link.text" = "accent"
 "markup.quote" = { fg = "grey", modifiers = ["italic"] }
-"markup.raw" = "green"
+"markup.raw" = "s_str"
 
 [palette]
 bg = "{{background}}"
@@ -115,3 +115,16 @@ blue = "{{color12}}"
 magenta = "{{color13}}"
 cyan = "{{color6}}"
 orange = "{{color11}}"
+
+# Syntax roles — ANSI defaults here; the image overlay (helix-accent.toml)
+# replaces them with colours from the wallpaper
+s_comment = "{{color8}}"
+s_kw = "{{color5}}"
+s_fn = "{{color4}}"
+s_type = "{{color3}}"
+s_const = "{{color11}}"
+s_str = "{{color2}}"
+s_op = "{{color6}}"
+s_member = "{{color12}}"
+s_macro = "{{color13}}"
+s_builtin = "{{color1}}"

@@ -11,3 +11,15 @@ cursor = "{{color12}}"
 [colors.selection]
 text = "CellForeground"
 background = "{{background | lighten(0.15)}}"
+
+# Blue/magenta/cyan come from the image too (prompt, bat, ls colours);
+# red/green/yellow stay ANSI so errors and git status keep their meaning
+[colors.normal]
+blue = "{{color12 | lighten(0.15)}}"
+magenta = "{{color13}}"
+cyan = "{{color6 | lighten(0.25)}}"
+
+[colors.bright]
+blue = "{{color14}}"
+magenta = "{{color13 | lighten(0.15)}}"
+cyan = "{{color14 | lighten(0.2)}}"

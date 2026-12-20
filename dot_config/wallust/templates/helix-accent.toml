@@ -11,3 +11,16 @@ fg = "{{foreground}}"
 cursor = "{{color12}}"
 accent = "{{color12}}"
 alt = "{{color13}}"
+
+# Syntax roles from the image (lightened so they stay readable on the background);
+# diagnostics and diffs keep the ANSI red/green/yellow from the base theme
+s_comment = "{{color8}}"
+s_kw = "{{color13}}"
+s_fn = "{{color14}}"
+s_type = "{{color11 | lighten(0.3)}}"
+s_const = "{{color5 | lighten(0.2)}}"
+s_str = "{{color13 | blend(foreground)}}"
+s_op = "{{color6 | lighten(0.25)}}"
+s_member = "{{color12 | lighten(0.35)}}"
+s_macro = "{{color3 | lighten(0.35)}}"
+s_builtin = "{{color11 | lighten(0.3)}}"
