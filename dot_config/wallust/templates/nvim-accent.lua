@@ -5,6 +5,6 @@ return {
   base01 = "{{background | lighten(0.06)}}",
   base02 = "{{background | lighten(0.12)}}",
   base05 = "{{foreground}}",
-  base0D = "{{color4}}",
-  base0E = "{{color5}}",
+  base0D = "{{color12}}",
+  base0E = "{{color13}}",
 }

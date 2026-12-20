@@ -5,7 +5,7 @@
 backend = "fastresize"     # quick on huge images; kmeans+lch can fail with "Not enough colors!"
 color_space = "lch"
 palette = "dark16"
-saturation = 40            # nebula images come out muddy without a boost
+saturation = 60            # nebula images come out muddy without a boost
 check_contrast = true
 
 [templates]

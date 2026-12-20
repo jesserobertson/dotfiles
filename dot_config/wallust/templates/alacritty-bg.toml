@@ -6,7 +6,7 @@ foreground = "{{foreground}}"
 
 [colors.cursor]
 text = "{{background}}"
-cursor = "{{color4}}"
+cursor = "{{color12}}"
 
 [colors.selection]
 text = "CellForeground"
