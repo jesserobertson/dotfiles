@@ -1,5 +1,6 @@
 # Display profiles — kanshi switches automatically on (un)plug.
-# Started from sway (exec_always in ~/.config/sway/config).
+# Started from sway (exec_always in ~/.config/sway/config). Each profile also
+# (re)starts swayidle with its own lock/screen-off timeouts (~/.local/bin/sway-idle).
 
 # Docked: any external monitor connected -> use it alone, laptop panel off.
 # `*` matches whichever external output appears (DP-5, DP-6, HDMI-A-1, ...),
@@ -7,9 +8,11 @@
 profile docked {
     output eDP-1 disable
     output * enable position 0,0
+    exec ~/.local/bin/sway-idle docked
 }
 
 # Undocked: just the laptop panel.
 profile mobile {
     output eDP-1 enable position 0,0
+    exec ~/.local/bin/sway-idle mobile
 }

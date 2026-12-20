@@ -1,0 +1,15 @@
+#!/bin/sh
+# (Re)start swayidle with timeouts for the current display profile.
+# Called by kanshi profiles: sway-idle docked | sway-idle mobile
+# Times are in seconds.
+case "$1" in
+    docked) lock=1200 off=1800 ;;   # lock after 20 min, screen off after 30 min
+    *)      lock=300  off=600  ;;   # lock after 5 min, screen off after 10 min
+esac
+
+pkill -x swayidle
+exec swayidle -w \
+    timeout "$lock" 'swaylock -f' \
+    timeout "$off"  'swaymsg "output * power off"' \
+        resume      'swaymsg "output * power on"' \
+    before-sleep 'swaylock -f'
