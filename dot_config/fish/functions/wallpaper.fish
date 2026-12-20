@@ -55,7 +55,12 @@ function wallpaper --description 'Set the sway wallpaper and re-theme everything
     ln -sfn -- $img $link
 
     echo "Theming from "(basename $img)"..."
-    wallust run -- $img
+    # Pass 1: ANSI-ordered palette tinted by the image -> terminal + editor syntax
+    wallust run -C ~/.config/wallust/wallust-ansi.toml -- $img
+    or return 1
+    # Pass 2: the image's own colours -> sway, waybar, tmux, editor accents/background.
+    # -s: don't re-send terminal colour sequences, so terminals keep pass 1's palette
+    wallust run -s -- $img
     or return 1
 
     # Reload everything that can reload itself

@@ -30,8 +30,15 @@ return {
     opts = {
       colorscheme = has_wallust
           and function()
-            package.loaded["wallust_palette"] = nil -- pick up a fresh palette
-            require("mini.base16").setup({ palette = require("wallust_palette") })
+            -- ANSI base palette, with the image's background/accents merged on top
+            package.loaded["wallust_palette"] = nil
+            package.loaded["wallust_accent"] = nil
+            local palette = require("wallust_palette")
+            local ok, accent = pcall(require, "wallust_accent")
+            if ok then
+              palette = vim.tbl_extend("force", palette, accent)
+            end
+            require("mini.base16").setup({ palette = palette })
             vim.g.colors_name = "wallust"
           end
         or "dracula",

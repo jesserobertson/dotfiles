@@ -1,17 +1,17 @@
-# fastresize: quick on huge images, and (unlike kmeans + lch) doesn't fail with
-# "Not enough colors!" on mostly two-tone nebula images.
-backend = "fastresize"
-# lchansi + ansidark16 keeps terminal colour order (red stays red, green stays
-# green, ...) while tinting everything from the wallpaper. That keeps syntax
-# highlighting in helix/nvim/bat readable even for single-hue images.
-color_space = "lchansi"
-palette = "ansidark16"
+# Pass 2 of `wallpaper`: colours taken straight from the image.
+# Drives the desktop chrome (sway, waybar, tmux) and the accent/background
+# overrides layered on top of the editor/terminal themes from pass 1.
+#   wallust run IMAGE
+backend = "fastresize"     # quick on huge images; kmeans+lch can fail with "Not enough colors!"
+color_space = "lch"
+palette = "dark16"
+saturation = 40            # nebula images come out muddy without a boost
 check_contrast = true
 
 [templates]
-sway      = { template = "sway",           target = "~/.config/sway/colors" }
-waybar    = { template = "waybar.css",     target = "~/.config/waybar/colors.css" }
-alacritty = { template = "alacritty.toml", target = "~/.config/alacritty/colors.toml" }
-helix     = { template = "helix.toml",     target = "~/.config/helix/themes/wallust.toml" }
-nvim      = { template = "nvim.lua",       target = "~/.config/nvim/lua/wallust_palette.lua" }
-tmux      = { template = "tmux.conf",      target = "~/.config/tmux/colors.conf" }
+sway         = { template = "sway",              target = "~/.config/sway/colors" }
+waybar       = { template = "waybar.css",        target = "~/.config/waybar/colors.css" }
+tmux         = { template = "tmux.conf",         target = "~/.config/tmux/colors.conf" }
+helix-accent = { template = "helix-accent.toml", target = "~/.config/helix/themes/wallust.toml" }
+nvim-accent  = { template = "nvim-accent.lua",   target = "~/.config/nvim/lua/wallust_accent.lua" }
+alacritty-bg = { template = "alacritty-bg.toml", target = "~/.config/alacritty/colors-image.toml" }

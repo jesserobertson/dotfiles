@@ -1,0 +1,13 @@
+# Pass 1 of `wallpaper`: an ANSI-ordered palette tinted by the image (red stays
+# red, green stays green), so syntax highlighting stays readable whatever the
+# wallpaper. Pass 2 (wallust.toml) then layers the image's own colours on top.
+#   wallust run -C ~/.config/wallust/wallust-ansi.toml IMAGE
+backend = "fastresize"
+color_space = "lchansi"
+palette = "ansidark16"
+check_contrast = true
+
+[templates]
+alacritty = { template = "alacritty.toml", target = "~/.config/alacritty/colors.toml" }
+helix     = { template = "helix.toml",     target = "~/.config/helix/themes/wallust-base.toml" }
+nvim      = { template = "nvim.lua",       target = "~/.config/nvim/lua/wallust_palette.lua" }

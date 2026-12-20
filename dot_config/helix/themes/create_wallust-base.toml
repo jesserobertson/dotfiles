@@ -1,0 +1,2 @@
+# Placeholder until `wallpaper` runs (it overwrites this with the ANSI theme)
+inherits = "dracula"
