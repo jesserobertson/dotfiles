@@ -38,3 +38,9 @@ starship@1.23.0
 zoxide@0.9.8
 # rip2: a better rm
 rip2@0.9.5
+# cargo-llvm-cov: source-based code coverage
+cargo-llvm-cov@0.9.4
+# cargo-fuzz: libFuzzer fuzzing
+cargo-fuzz@0.13.2
+# samply: sampling profiler
+samply@0.13.1

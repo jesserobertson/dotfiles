@@ -50,6 +50,14 @@ if type -q rustup
         end
     end
 
+    # miri: nightly-only undefined-behaviour checker
+    if not rustup component list --toolchain nightly 2>/dev/null | grep -q '^miri.*(installed)'
+        echo "Installing miri component on nightly..."
+        rustup component add miri --toolchain nightly
+    else
+        echo "miri component already installed"
+    end
+
     echo "Rust toolchain check complete!"
 else
     echo "Warning: rustup not found, skipping Rust toolchain installation"
