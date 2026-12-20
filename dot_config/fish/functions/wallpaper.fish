@@ -63,6 +63,19 @@ function wallpaper --description 'Set the sway wallpaper and re-theme everything
     wallust run -s -- $img
     or return 1
 
+    # Login screen: SDDM can't read your home folder, so the image puts a
+    # wheel-writable drop spot in /var/lib/sddm-wallpaper. Downscale so the
+    # greeter isn't decoding an 11k-pixel image at every boot.
+    set -l login_bg /var/lib/sddm-wallpaper/current.jpg
+    if test -w (dirname $login_bg)
+        if command -q ffmpeg
+            ffmpeg -loglevel error -y -i $img -vf "scale='min(3840,iw)':-2" -q:v 3 $login_bg
+        else
+            cp -- $img $login_bg
+        end
+        and chmod 644 $login_bg
+    end
+
     # Reload everything that can reload itself
     swaymsg reload >/dev/null                               # sway colours + wallpaper
     pkill -USR2 -x waybar                                   # waybar stylesheet
