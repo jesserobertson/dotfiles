@@ -1,0 +1,8 @@
+backend = "kmeans"
+color_space = "lch"
+palette = "dark16"
+
+[templates]
+sway      = { template = "sway",          target = "~/.config/sway/colors" }
+waybar    = { template = "waybar.css",    target = "~/.config/waybar/colors.css" }
+alacritty = { template = "alacritty.toml", target = "~/.config/alacritty/colors.toml" }

@@ -1,0 +1,5 @@
+set $bg     {{background}}
+set $fg     {{foreground}}
+set $accent {{color4}}
+set $alt    {{color5}}
+set $urgent {{color1}}

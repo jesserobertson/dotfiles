@@ -1,0 +1,4 @@
+@define-color bg {{background}};
+@define-color fg {{foreground}};
+@define-color accent {{color4}};
+@define-color alt {{color5}};
