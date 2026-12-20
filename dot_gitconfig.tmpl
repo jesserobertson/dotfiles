@@ -1,1 +1,12 @@
-{{- onepasswordDocument "e5h22omqx7y47iw4ln3dkxjicy" -}}
+{{- onepasswordDocument "e5h22omqx7y47iw4ln3dkxjicy" }}
+
+# GitHub CLI as the HTTPS credential helper (what `gh auth setup-git` writes).
+# The empty helper line clears any system-level helper first.
+{{- $gh := "gh" }}
+{{- if ne .chezmoi.os "windows" }}{{ $gh = joinPath .homebrew_prefix "bin/gh" }}{{ end }}
+[credential "https://github.com"]
+	helper =
+	helper = !{{ $gh }} auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !{{ $gh }} auth git-credential
