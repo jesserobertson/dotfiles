@@ -1,0 +1,24 @@
+# Fallback palette (Orion-ish) until wallust runs; overwritten by: wallust run <image>
+[colors.primary]
+background = "#0d1020"
+foreground = "#e6dcf0"
+
+[colors.normal]
+black = "#1a1d30"
+red = "#e5484d"
+green = "#5fb3a1"
+yellow = "#e0a35a"
+blue = "#c75fa8"
+magenta = "#9a7fd1"
+cyan = "#6fb6e0"
+white = "#c9c2d6"
+
+[colors.bright]
+black = "#5c5f7a"
+red = "#f07074"
+green = "#7fcfbd"
+yellow = "#f0c07a"
+blue = "#df85c4"
+magenta = "#b8a2ea"
+cyan = "#95cdee"
+white = "#f2ecf8"

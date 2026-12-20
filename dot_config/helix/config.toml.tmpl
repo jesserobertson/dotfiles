@@ -1,5 +1,5 @@
 # Set the theme for the editor
-theme = "dracula"
+theme = {{ if eq .chezmoi.os "linux" }}"wallust"{{ else }}"dracula"{{ end }}   # wallust theme is generated from the wallpaper
 
 [editor]
 line-number = "relative"

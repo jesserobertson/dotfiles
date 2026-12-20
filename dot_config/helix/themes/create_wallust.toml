@@ -1,0 +1,2 @@
+# Placeholder until wallust runs; overwritten by: wallust run <image>
+inherits = "dracula"

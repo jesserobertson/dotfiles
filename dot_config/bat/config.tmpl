@@ -4,7 +4,12 @@
 
 # Specify desired highlighting theme (e.g. "TwoDark"). Run `bat --list-themes`
 # for a list of all available themes
+{{- if eq .chezmoi.os "linux" }}
+# "ansi" uses the terminal palette, which wallust generates from the wallpaper
+--theme="ansi"
+{{- else }}
 --theme="Dracula"
+{{- end }}
 
 # Enable this to use italic text on the terminal. This is not supported on all
 # terminal emulators (like tmux, by default):
