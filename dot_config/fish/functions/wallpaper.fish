@@ -55,7 +55,7 @@ function wallpaper --description 'Set the sway wallpaper and re-theme everything
     ln -sfn -- $img $link
 
     echo "Theming from "(basename $img)"..."
-    wallust run -q -- $img
+    wallust run -- $img
     or return 1
 
     # Reload everything that can reload itself
