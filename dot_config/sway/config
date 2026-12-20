@@ -117,6 +117,8 @@ input type:keyboard {
 
     # Start your launcher
     bindsym $mod+d exec $menu
+    # Same launcher shortcut as on macOS/Windows
+    bindsym Ctrl+space exec $menu
 
     # Lock the screen (swaylock uses the wallpaper + wallust colours from
     # ~/.config/swaylock/config, written by the `wallpaper` function)
