@@ -34,6 +34,11 @@ set $menu $rofi_cmd -show combi -combi-modes drun#run -modes combi
 # ~/.config/sway/wallpaper is a symlink managed by the `wallpaper` fish function
 # (wallpaper IMAGE), which also re-themes everything with wallust.
 output * bg ~/.config/sway/wallpaper fill
+
+# Monitor layout: kanshi turns the laptop panel off when docked
+# (~/.config/kanshi/config). Restarted on reload so profile edits apply.
+exec_always sh -c 'pkill -x kanshi; exec kanshi'
+
 #
 # Example configuration:
 #

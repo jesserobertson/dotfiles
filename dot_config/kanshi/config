@@ -1,0 +1,15 @@
+# Display profiles — kanshi switches automatically on (un)plug.
+# Started from sway (exec_always in ~/.config/sway/config).
+
+# Docked: any external monitor connected -> use it alone, laptop panel off.
+# `*` matches whichever external output appears (DP-5, DP-6, HDMI-A-1, ...),
+# at its preferred mode.
+profile docked {
+    output eDP-1 disable
+    output * enable position 0,0
+}
+
+# Undocked: just the laptop panel.
+profile mobile {
+    output eDP-1 enable position 0,0
+}
