@@ -143,10 +143,10 @@ input type:keyboard {
     bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
 
     # Dismiss latest notification popup
-    bindsym $mod+n exec swaync-client --close-latest
+    bindsym $mod+n exec makoctl dismiss
 
     # Dismiss all notifications
-    bindsym $mod+Shift+n exec swaync-client --close-all
+    bindsym $mod+Shift+n exec makoctl dismiss --all
 #
 # Moving around:
 #
