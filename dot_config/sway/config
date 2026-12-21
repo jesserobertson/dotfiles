@@ -141,6 +141,12 @@ input type:keyboard {
 
     # Exit sway (logs you out of your Wayland session)
     bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
+
+    # Dismiss latest notification popup
+    bindsym $mod+n exec swaync-client --close-latest
+
+    # Dismiss all notifications
+    bindsym $mod+Shift+n exec swaync-client --close-all
 #
 # Moving around:
 #
