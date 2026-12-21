@@ -1,5 +1,7 @@
 #!/usr/bin/env fish
 
+set -q PIXI_HOME; or set -gx PIXI_HOME "$HOME/.local/share/pixi"
+
 if set -q CI
     echo "CI environment detected - skipping pixi global sync"
     exit 0
