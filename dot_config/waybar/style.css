@@ -108,7 +108,7 @@ window#waybar.empty #window {
 #wireplumber,
 #tray,
 #mode,
-#idle_inhibitor,
+#custom-caffeine,
 #scratchpad,
 #power-profiles-daemon,
 #language {
@@ -202,11 +202,11 @@ window#waybar.empty #window {
 #power-profiles-daemon.balanced    { color: @cool; }
 #power-profiles-daemon.power-saver { color: @ok; }
 
-#idle_inhibitor {
+#custom-caffeine {
     color: @muted;
 }
 
-#idle_inhibitor.activated {
+#custom-caffeine.activated {
     background-color: @alt;
     color: @bg;
 }

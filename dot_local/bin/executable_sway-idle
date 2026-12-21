@@ -9,7 +9,7 @@ esac
 
 pkill -x swayidle
 exec swayidle -w \
-    timeout "$lock" 'swaylock -f' \
-    timeout "$off"  'swaymsg "output * power off"' \
+    timeout "$lock" '"$HOME"/.local/bin/caffeine status >/dev/null || swaylock -f' \
+    timeout "$off"  '"$HOME"/.local/bin/caffeine status >/dev/null || swaymsg "output * power off"' \
         resume      'swaymsg "output * power on"' \
     before-sleep 'swaylock -f'

@@ -13,7 +13,7 @@
         "sway/window"
     ],
     "modules-right": [
-        "idle_inhibitor",
+        "custom/caffeine",
         "pulseaudio",
         "network",
         "power-profiles-daemon",
@@ -42,14 +42,12 @@
     "sway/language": {
         "format": "󰌌 {short}"
     },
-    "idle_inhibitor": {
-        "format": "{icon}",
-        "format-icons": {
-            "activated": "󰅶",
-            "deactivated": "󰛊"
-        },
-        "tooltip-format-activated": "Idle inhibitor on",
-        "tooltip-format-deactivated": "Idle inhibitor off"
+    "custom/caffeine": {
+        "exec": "~/.local/bin/caffeine waybar",
+        "return-type": "json",
+        "signal": 8,
+        "interval": 30,
+        "on-click": "~/.local/bin/caffeine toggle"
     },
     "tray": {
         "spacing": 10
