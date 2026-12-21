@@ -18,12 +18,12 @@ function init_cached --description 'Run an init command once per binary version,
 
     set -l xdg_cache (if set -q XDG_CACHE_HOME; and test -n "$XDG_CACHE_HOME"; echo $XDG_CACHE_HOME; else; echo "$HOME/.cache"; end)
     set -l cache_dir "$xdg_cache/fish"
-    set -l cache_file "$cache_dir/{$tool}_init_{$mtime}.fish"
+    set -l cache_file "$cache_dir/$tool"_init_"$mtime".fish
 
     if not test -f "$cache_file"
         command mkdir -p "$cache_dir"
         # Remove stale cache files for this tool before writing the new one
-        for stale in $cache_dir/{$tool}_init_*.fish
+        for stale in $cache_dir/$tool"_init_"*.fish
             command rm -f "$stale"
         end
         $cmd >"$cache_file" 2>/dev/null

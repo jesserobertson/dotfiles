@@ -2,10 +2,6 @@
 # Format: crate-name@version (omit @version to use latest)
 # alacritty: a betterer terminal
 alacritty@0.16.0-rc1
-# bat: better cat
-bat@0.25.0
-# eza: better ls
-eza@0.23.4
 # tokei: for counting and managing files
 tokei@12.1.2
 # cargo-hack: for testing feature powersets
@@ -32,10 +28,6 @@ cargo-edit@0.13.7
 cargo-udeps@0.1.59
 # cargo-machete: remove unused dependencies
 cargo-machete@0.9.1
-# starship: prompt and powerline
-starship@1.23.0
-# zoxide: autojump comand
-zoxide@0.9.8
 # rip2: a better rm
 rip2@0.9.5
 # cargo-llvm-cov: source-based code coverage
