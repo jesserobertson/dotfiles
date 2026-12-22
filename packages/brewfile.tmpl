@@ -22,9 +22,6 @@
 cask_args appdir: "/Applications"
 
 {{ if not $skip_gui }}
-## TAPS
-tap "FelixKratz/formulae"
-
 ## CASKS
 # Utilities
 cask "1password-cli"
@@ -34,7 +31,6 @@ cask "claude-code"
 cask "gcloud-cli"
 cask "ghostty"
 cask "raycast"
-cask "nikitabobko/tap/aerospace"
 
 # Fonts
 cask "font-fira-code"
@@ -53,7 +49,6 @@ brew "direnv"
 brew "eza"
 brew "fd"
 brew "fish"
-brew "fisher"
 brew "fzf"
 brew "git"
 brew "git-delta"
@@ -72,33 +67,17 @@ brew "zsh-completions"
 
 ## BREWS - not suitable for containers (heavy or host-only)
 {{ if not $skip_heavy }}
-brew "awscli"
 brew "bats-core"
-brew "cmake"
 brew "coreutils"
 brew "gnupg"
 brew "htop"
-brew "juliaup"
-brew "llm"
-brew "openjdk"
-brew "pandoc"
-brew "roborev-dev/tap/roborev"
 {{ end }}
 
 ## BREWS - heavy toolchains, opt-in only (set DOTFILES_FULL_INSTALL=1)
 {{ if $full_install }}
-brew "ghcup"
+brew "cmake"
 brew "golang"
 brew "llvm"
 brew "nodejs"
 {{ end }}
 
-## BREWS - macOS only
-{{ if eq .chezmoi.os "darwin" }}
-{{ if not $skip_gui }}
-brew "borders"
-{{ end }}
-brew "dolt"
-brew "lima"
-brew "mactop"
-{{ end }}

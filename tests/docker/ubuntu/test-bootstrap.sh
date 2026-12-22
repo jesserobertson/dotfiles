@@ -141,17 +141,6 @@ test_command "test -f ~/.bashrc" "Bash config file exists"
 test_command "test -d ~/.config" "Config directory exists"
 test_command "test -f ~/.zshrc" "Zsh config file exists"
 
-# awscli is in brewfile.tmpl's $skip_heavy tier, gated on /.dockerenv or
-# HOMEBREW_SKIP_HEAVY (see packages/brewfile.tmpl) - mirror that logic here
-# rather than gating on $CI, since a non-CI container run still skips it.
-_is_container=false
-[ -f /.dockerenv ] && _is_container=true
-if [ "$_is_container" = "true" ] || [ -n "${HOMEBREW_SKIP_HEAVY:-}" ]; then
-    echo "Container/HOMEBREW_SKIP_HEAVY mode - skipping awscli check (brewfile.tmpl doesn't install it here)"
-else
-    test_command "which aws" "AWS CLI is installed"
-fi
-
 # go/node only install via brewfile.tmpl's $full_install tier
 # (DOTFILES_FULL_INSTALL=1), independent of CI/container mode.
 if [ -n "${DOTFILES_FULL_INSTALL:-}" ]; then

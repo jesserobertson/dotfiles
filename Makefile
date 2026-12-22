@@ -1,4 +1,4 @@
-.PHONY: bootstrap dotfiles prereqs brew rust crates python skills mcp pixi powershell test test-templates test-docker test-windows
+.PHONY: bootstrap dotfiles prereqs brew rust crates python pixi powershell test test-templates test-docker test-windows
 
 bootstrap:  ## Full new-machine setup (dotfiles + all tools via run_onchange_ scripts)
 	chezmoi apply
@@ -32,12 +32,6 @@ endif
 
 python:  ## Sync pixi global environments
 	fish scripts/install-python.fish
-
-skills:  ## Install Claude Code skills
-	fish scripts/install-skills.fish
-
-mcp:  ## Install MCP servers (macOS only)
-	fish scripts/install-mcp-servers.fish
 
 pixi:  ## Install pixi global packages
 	bash scripts/install-pixi.sh

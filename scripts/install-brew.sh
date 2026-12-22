@@ -55,12 +55,6 @@ if [ -n "${CI:-}" ]; then
     brew untap aws/tap 2>/dev/null || true
 fi
 
-# roborev-dev/tap is a real (non-redundant) third-party tap we actually want,
-# so trust it explicitly rather than untapping — Homebrew 4.x refuses to load
-# formulae from any non-core tap until it's trusted.
-brew tap roborev-dev/tap 2>/dev/null || true
-brew trust roborev-dev/tap 2>/dev/null || true
-
 echo "Processing Brewfile template..."
 "$CHEZMOI_BIN" execute-template < "$BREWFILE_TEMPLATE" > "$BREWFILE_PROCESSED"
 echo "Installing packages from ${BREWFILE_TEMPLATE}..."

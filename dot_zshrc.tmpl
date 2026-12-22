@@ -68,5 +68,4 @@ safe_add_path() {
 }
 
 # Paths not covered by env.sh's PATH
-safe_add_path "$HOMEBREW_PREFIX/opt/java/bin" prepend
 safe_add_path "${ASDF_DATA_DIR:-$HOME/.asdf}/shims" prepend

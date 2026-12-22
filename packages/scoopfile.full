@@ -10,5 +10,4 @@
 # installs it on Unix via sh.rustup.rs.
 
 main/nodejs
-main/ghcup
 main/go

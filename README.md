@@ -46,8 +46,6 @@ make brew        # Homebrew packages from Brewfile
 make rust        # Rust toolchain (stable + nightly)
 make crates      # Rust crates from cratefile
 make python      # Python tools via pixi
-make skills      # Claude Code skills
-make mcp         # MCP servers (macOS only)
 make pixi        # pixi global packages
 ```
 
@@ -123,8 +121,6 @@ Chezmoi uses special prefixes to control how files are processed:
 │   ├── install-crates.fish           # cargo install from cratefile
 │   ├── install-crates.ps1            # cargo install (Windows)
 │   ├── install-pixi.sh               # pixi global install
-│   ├── install-skills.fish           # Claude Code skills
-│   ├── install-mcp-servers.fish      # MCP servers (macOS)
 │   ├── setup-powershell.ps1          # Wire $PROFILE (Windows)
 │
 ├── dot_config/
@@ -133,7 +129,6 @@ Chezmoi uses special prefixes to control how files are processed:
 │   ├── kanshi/                       # Output/display profiles (Linux only)
 │   ├── swaylock/                     # Screen locker (Linux only)
 │   ├── wallust/                      # Wallpaper-derived colour themes (Linux only)
-│   ├── aerospace/                    # Tiling window manager (macOS only, untested)
 │   ├── helix/                        # Helix editor config + themes
 │   ├── fastfetch/                    # System info
 │   ├── fish/                         # Fish shell config and functions
@@ -183,11 +178,6 @@ git_pager = "delta"
 cargo_home = "~/.local/share/cargo"
 rustup_home = "~/.local/share/rustup"
 pixi_home = "~/.local/share/pixi"
-juliaup_home = "~/.local/share/juliaup"
-julia_depot_path = "~/.local/share/julia"
-ghcup_install_base_prefix = "~/.local/share"  # ghcup appends ".ghcup" itself
-# No cabal_home: cabal-install >=3.10 follows XDG_CONFIG_HOME/XDG_CACHE_HOME/
-# XDG_STATE_HOME on its own once CABAL_DIR is unset.
 ```
 
 ### Template Usage
@@ -264,8 +254,8 @@ environment variables (set before running `chezmoi apply`/`chezmoi init`):
 | Tier | Packages | Default behavior | Controlled by |
 |------|----------|-------------------|----------------|
 | **Core** | Shell/dev essentials — `bat`, `chezmoi`, `direnv`, `eza`, `fd`, `fish`, `fzf`, `git`, `git-delta`, `gh`, `jq`, `just`, `pixi`, `ripgrep`, `starship`, `tmux`, `zoxide`, etc. (Windows equivalents via scoop: `starship`, `zoxide`, `fzf`, `ripgrep`, `fd`, `bat`, `delta`, `yq`, `helix`, `gh`, `aws`, `pixi`, ...) | Always installed | — |
-| **Heavy CLI tools** | `awscli`, `bats-core`, `cmake`, `coreutils`, `gnupg`, `htop`, `juliaup`, `llm`, `openjdk`, `pandoc`, `roborev` | Installed on a real machine; skipped in Docker containers or CI | `HOMEBREW_SKIP_HEAVY=1` to skip (CI-only knob — you shouldn't need this) |
-| **Heavy toolchains** | `llvm`, `nodejs`, `golang`, `ghcup`, `rustup` | Skipped everywhere by default, even on a real machine, since they're slow and not always needed right after a fresh apply | `DOTFILES_FULL_INSTALL=1` to install |
+| **Heavy CLI tools** | `bats-core`, `coreutils`, `gnupg`, `htop` | Installed on a real machine; skipped in Docker containers or CI | `HOMEBREW_SKIP_HEAVY=1` to skip (CI-only knob — you shouldn't need this) |
+| **Heavy toolchains** | `llvm`, `nodejs`, `golang`, `cmake`, `rustup` | Skipped everywhere by default, even on a real machine, since they're slow and not always needed right after a fresh apply | `DOTFILES_FULL_INSTALL=1` to install |
 
 ```sh
 DOTFILES_FULL_INSTALL=1 chezmoi apply          # Linux/macOS: install everything, including heavy toolchains
@@ -295,9 +285,9 @@ this reason.
 
 Manages system packages, GUI applications, and programming languages:
 
-- **Programming languages**: Node.js, Go, Rust (rustup), LLVM/GHC (ghcup) — heavy toolchains, opt-in via `DOTFILES_FULL_INSTALL=1` (see [Light vs. Heavy Installs](#light-vs-heavy-installs)); Julia (juliaup) installs by default
+- **Programming languages**: Node.js, Go, Rust (rustup), LLVM — heavy toolchains, opt-in via `DOTFILES_FULL_INSTALL=1` (see [Light vs. Heavy Installs](#light-vs-heavy-installs))
 - **Core CLI tools**: bat, eza, fd, fzf, ripgrep, chezmoi, direnv, fish, git
-- **Development tools**: awscli, gcloud, jq, pixi, terraform, packer
+- **Development tools**: gcloud, jq, pixi, terraform, packer
 - **Desktop applications**: Alacritty, Claude Code, Raycast (macOS only)
 - **Fonts**: Fira Code, Fira Code Nerd Font, Fira Mono Nerd Font
 - **System dependencies**: coreutils, gnupg, openssl
@@ -320,23 +310,12 @@ Installs Rust-based CLI tools with pinned versions:
 Manages global Python tools via conda-forge in isolated environments:
 
 - **python env**: python, uv, ruff, mypy
-- **requests env**: requests
 
-**Managed via**: `scripts/install-pixi.sh` (run automatically on `chezmoi apply` via `run_onchange_after_03-install-extras.sh.tmpl`, bundled with Claude Code skills and MCP server setup)
+**Managed via**: `scripts/install-pixi.sh` (run automatically on `chezmoi apply` via `run_onchange_after_03-install-extras.sh.tmpl`)
 
 All packages are installed in `~/.local/share/pixi/bin` (`$PIXI_HOME/bin` — see `pixi_home`
 above; PIXI_HOME redirects pixi away from its own un-redirected default) and automatically
 added to PATH.
-
-### Fisher (Fish Shell Plugins)
-
-Manages Fish shell plugins:
-
-- **z**: Autojump to frequently used directories
-- **gitnow**: Git workflow shortcuts
-- **puffer-fish**: Text expansion for Fish
-
-**Managed via**: `dot_config/fish/fish_plugins`
 
 ### Configuration Areas
 
@@ -409,7 +388,7 @@ This command will:
 1. Remove history files (bash, zsh, fish, vim, less)
 2. Clean temporary files (.DS_Store, temp files in Downloads/Desktop/cache)
 3. Remove application data directories (alacritty, bat, fish, tmux, starship, chezmoi)
-4. Clean package manager caches (Homebrew, Cargo, npm, pixi, Fisher)
+4. Clean package manager caches (Homebrew, Cargo, npm, pixi)
 5. Clean log directories
 
 After cleanup, run `chezmoi apply` to restore your dotfiles and restart your terminal.
@@ -451,12 +430,6 @@ make crates
 Edit `~/.local/share/pixi/manifests/pixi-global.toml` (`$PIXI_HOME/manifests/pixi-global.toml`) and run:
 ```sh
 make python
-```
-
-**Fish plugins:**
-Edit `dot_config/fish/fish_plugins` and run:
-```sh
-$ chezmoi apply
 ```
 
 ## Testing

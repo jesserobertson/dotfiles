@@ -147,9 +147,6 @@ if command -v brew >/dev/null 2>&1; then
             if [[ $line =~ ^brew[[:space:]]+\"([^\"]+)\" ]]; then
                 package="${BASH_REMATCH[1]}"
                 case "$package" in
-                    "awscli")
-                        test_command "which aws" "AWS CLI"
-                        ;;
                     "bat")
                         test_command "which bat" "Bat (syntax highlighting)"
                         ;;

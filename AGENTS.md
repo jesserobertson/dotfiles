@@ -78,7 +78,7 @@ Three jobs in `.github/workflows/test-dotfiles.yml`:
 | `run_onchange_after_00-install-brews.sh.tmpl` | brewfile hash | `brew bundle install` |
 | `run_onchange_after_01-install-rust.fish.tmpl` | toolchain marker | rustup + stable/nightly |
 | `run_onchange_after_02-install-crates.fish.tmpl` | cratefile hash | `cargo install` |
-| `run_onchange_after_03-install-extras.sh.tmpl` | pixi/skillfile/mcp-servers hashes (independent, bundled in one script) | pixi global install + Claude Code skills + MCP servers (macOS only) |
+| `run_onchange_after_03-install-extras.sh.tmpl` | pixi script hash | pixi global install |
 | `run_onchange_after_07-setup-powershell.ps1.tmpl` | — | wire `$PROFILE` (Windows only) |
 | `run_onchange_windows_install-packages.ps1.tmpl` | scoop+rust script+crate hash | Scoop + rustup-init.exe + cargo (Windows only) |
 

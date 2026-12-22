@@ -52,19 +52,6 @@
   rustup_home = {{ joinPath $localDir "share" "rustup" | quote }}
   cargo_home = {{ joinPath $localDir "share" "cargo" | quote }}
 
-  # Haskell environment (via Homebrew)
-  ghc_home = {{ joinPath $homebrewPrefix "opt" "ghc@9.6" | quote }}
-  ghc_bin = {{ joinPath $homebrewPrefix "opt" "ghc@9.6" "bin" | quote }}
-  # No cabal_home/CABAL_DIR: cabal-install >=3.10 follows the XDG Base
-  # Directory spec on its own (config in XDG_CONFIG_HOME/cabal, cache in
-  # XDG_CACHE_HOME/cabal, store in XDG_STATE_HOME/cabal, installed
-  # executables in ~/.local/bin) as long as CABAL_DIR stays unset and no
-  # legacy ~/.cabal directory exists.
-
-  # Haskell environment (via ghcup, opt-in DOTFILES_FULL_INSTALL toolchain)
-  # ghcup always appends ".ghcup" to this prefix itself.
-  ghcup_install_base_prefix = {{ joinPath $localDir "share" | quote }}
-
   # Python environment (via pixi)
   pixi_home = {{ joinPath $localDir "share" "pixi" | quote }}
 
@@ -76,10 +63,6 @@
   # sharing that directory with anything else.
   pipx_home = {{ joinPath $localDir "share" "pipx" | quote }}
   pipx_bin_dir = {{ joinPath $localDir "share" "pipx" "bin" | quote }}
-
-  # Julia environment (via juliaup)
-  juliaup_home = {{ joinPath $localDir "share" "juliaup" | quote }}
-  julia_depot_path = {{ joinPath $localDir "share" "julia" | quote }}
 
   # Homebrew paths (OS-aware)
   homebrew_prefix = {{ $homebrewPrefix | quote }}
@@ -143,15 +126,6 @@
     name = "PIPX_BIN_DIR"
     value = {{ joinPath $localDir "share" "pipx" "bin" | quote }}
   [[data.env_vars]]
-    name = "JULIAUP_HOME"
-    value = {{ joinPath $localDir "share" "juliaup" | quote }}
-  [[data.env_vars]]
-    name = "JULIA_DEPOT_PATH"
-    value = {{ joinPath $localDir "share" "julia" | quote }}
-  [[data.env_vars]]
-    name = "GHCUP_INSTALL_BASE_PREFIX"
-    value = {{ joinPath $localDir "share" | quote }}
-  [[data.env_vars]]
     name = "EDITOR"
     value = "hx"
   [[data.env_vars]]
@@ -201,9 +175,9 @@
 
 [scriptEnv]
 {{- if eq .chezmoi.os "darwin" }}
-    PATH = "{{ joinPath $homebrewPrefix "bin" }}:{{ joinPath $homebrewPrefix "sbin" }}:{{ joinPath $localDir "share" "pixi" "bin" }}:{{ joinPath $localDir "share" "cargo" "bin" }}:{{ joinPath $homebrewPrefix "opt" "ghc@9.6" "bin" }}:{{ joinPath $localDir "bin" }}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    PATH = "{{ joinPath $homebrewPrefix "bin" }}:{{ joinPath $homebrewPrefix "sbin" }}:{{ joinPath $localDir "share" "pixi" "bin" }}:{{ joinPath $localDir "share" "cargo" "bin" }}:{{ joinPath $localDir "bin" }}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 {{- else if eq .chezmoi.os "linux" }}
-    PATH = "{{ joinPath $homebrewPrefix "bin" }}:{{ joinPath $homebrewPrefix "sbin" }}:{{ joinPath $localDir "share" "pixi" "bin" }}:{{ joinPath $localDir "share" "cargo" "bin" }}:{{ joinPath $homebrewPrefix "opt" "ghc@9.6" "bin" }}:{{ joinPath $localDir "bin" }}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    PATH = "{{ joinPath $homebrewPrefix "bin" }}:{{ joinPath $homebrewPrefix "sbin" }}:{{ joinPath $localDir "share" "pixi" "bin" }}:{{ joinPath $localDir "share" "cargo" "bin" }}:{{ joinPath $localDir "bin" }}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 {{- else if eq .chezmoi.os "windows" }}
     PATH = "{{ joinPath .chezmoi.homeDir ".local" "scoop" "shims" | replace "\\" "/" }};{{ joinPath $localDir "share" "pixi" "bin" | replace "\\" "/" }};{{ joinPath $localDir "share" "cargo" "bin" | replace "\\" "/" }};{{ joinPath $localDir "bin" | replace "\\" "/" }};{{ joinPath .chezmoi.homeDir "AppData" "Local" "Microsoft" "WindowsApps" | replace "\\" "/" }};{{ joinPath .chezmoi.homeDir "AppData" "Local" "Microsoft" "WinGet" "Links" | replace "\\" "/" }};C:/Program Files/PowerShell/7;C:/Windows/System32;C:/Windows"
 {{- end }}
