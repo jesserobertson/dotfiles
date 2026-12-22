@@ -551,6 +551,8 @@ tests/
         └── run.sh                      # Runs inside the sway-dev image: bootstrap + bats
 ```
 
+`tests/bats/dev-shell.bats` checks the `dev-shell` / `dev-layer` scripts via `--dry-run` (no container engine needed).
+
 ### Standalone Verification
 
 On any system after install:
@@ -565,13 +567,25 @@ Checks Homebrew, installed packages (via `packages/brewfile.tmpl`), dotfiles, an
 `containers/` holds the dev base images, built and pushed to `ghcr.io/jesserobertson/` by
 `.github/workflows/build-dev-images.yml`. Each applies these dotfiles on top.
 
-| Image | Base | Notes |
+| Image | Size | Notes |
 |-------|------|-------|
-| `ubuntu-dev-cuda` | `nvidia/cuda` on Ubuntu 24.04 | Previously `cuda-dev` |
-| `fedora-dev` | Fedora 44 toolbox | Headless: same dev tooling as the sway-dev image, no desktop |
-| `fedora-dev-cuda` | `fedora-dev` | Adds a slim CUDA 13 dev toolkit for deep learning (no driver; WSL supplies it) |
+| `dev-tools` | ~0.85 GB | The tooling as a layer: Homebrew prefix + fish, helix, neovim, ripgrep, ... + a dotfiles snapshot. Distro-independent. |
+| `fedora-dev` | ~1 GB | Plain Fedora 44 + compilers and build tools. No personal tooling baked in. |
+| `fedora-dev-cuda` | ~5 GB | `fedora-dev` + a slim CUDA 13 dev toolkit for deep learning (no driver; WSL supplies it) |
+| `ubuntu-dev-cuda` | | `nvidia/cuda` on Ubuntu 24.04, tooling baked in (previously `cuda-dev`) |
 
-See [containers/README.md](containers/README.md) for building, using them in WSL, and CUDA notes.
+The bases stay small and the tooling is layered on when you want it, with two scripts installed to
+`~/.local/bin`:
+
+```sh
+dev-shell                  # fedora-dev with the tools mounted read-only, current dir at /work
+dev-shell --gpu            # fedora-dev-cuda + GPU passthrough (WSL2 or an NVIDIA CDI spec)
+dev-shell --tools host     # use this machine's /home/linuxbrew instead of the dev-tools image
+dev-shell -- cargo build   # run a command instead of a shell
+dev-layer fedora-dev-cuda  # bake the tools into a self-contained image (e.g. for WSL import)
+```
+
+See [containers/README.md](containers/README.md) for how it works, building, WSL and CUDA notes.
 
 ## Advanced Features
 

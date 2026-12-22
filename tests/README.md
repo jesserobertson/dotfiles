@@ -71,6 +71,7 @@ tests/
 │   ├── fish.bats                  # Fish-specific startup, config, and tool-init checks
 │   ├── developer-layout.bats      # Developer project tmux layout
 │   ├── tmux-scripts.bats          # Tmux helper scripts
+│   ├── dev-shell.bats             # dev-shell / dev-layer container helper scripts (--dry-run, no engine needed)
 │   └── helpers/
 │       ├── setup.bash             # Shared tmux test helpers
 │       └── brew.bash              # Homebrew env setup for bats

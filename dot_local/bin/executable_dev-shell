@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# dev-shell: run a small, immutable dev container with the standard tooling layered in.
+#
+# The tooling (Homebrew + fish, helix, neovim, ripgrep, ... + the dotfiles) lives in
+# the separate dev-tools image (containers/dev-tools in the dotfiles repo) and is
+# mounted into the container at run time, so the base image stays small and the
+# same layer works on any glibc base. See also: dev-layer (bake it into an image).
+#
+#   dev-shell                       fedora-dev with the tools, current dir at /work
+#   dev-shell --gpu                 fedora-dev-cuda + GPU passthrough (WSL2 or CDI)
+#   dev-shell -i ubuntu:24.04       any other base image
+#   dev-shell --tools host          mount this machine's /home/linuxbrew instead
+#   dev-shell --tools none          no tooling layer
+#   dev-shell -- cargo build        run a command instead of a shell
+set -euo pipefail
+
+REGISTRY="${DEVBOX_REGISTRY:-ghcr.io/jesserobertson}"
+TOOLS_IMAGE="${DEVBOX_TOOLS_IMAGE:-$REGISTRY/dev-tools:latest}"
+HOST_TOOLS_DIR="${DEVBOX_HOST_TOOLS_DIR:-/home/linuxbrew}"
+ENGINE="${DEVBOX_ENGINE:-}"
+IMAGE="" TOOLS_MODE=image GPU=0 DRY=0 PULL=0
+WORKDIR="$PWD"
+
+usage() {
+    cat <<'USAGE'
+Usage: dev-shell [options] [-- command [args...]]
+
+  -i, --image IMAGE       base image (default: <registry>/fedora-dev, or fedora-dev-cuda with --gpu)
+  -g, --gpu               pass the GPU through (WSL2 /dev/dxg, or an NVIDIA CDI spec) and default to the CUDA image
+  -t, --tools MODE        image (default): mount the dev-tools image read-only at /home/linuxbrew
+                          host:  bind-mount this machine's /home/linuxbrew read-only
+                          none:  no tooling layer
+      --tools-image IMG   dev-tools image to mount (default: <registry>/dev-tools:latest)
+  -w, --workdir DIR       host directory mounted at /work (default: current directory)
+      --engine ENGINE     podman or docker (default: podman if installed, else docker)
+      --update            pull the base and tools images before running
+  -n, --dry-run           print the command instead of running it
+  -h, --help              this help
+
+Environment: DEVBOX_REGISTRY, DEVBOX_TOOLS_IMAGE, DEVBOX_ENGINE, DEVBOX_HOST_TOOLS_DIR.
+USAGE
+}
+
+die() { echo "dev-shell: $*" >&2; exit 2; }
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -i|--image)       IMAGE="${2:?--image needs a value}"; shift 2 ;;
+        -g|--gpu)         GPU=1; shift ;;
+        -t|--tools)       TOOLS_MODE="${2:?--tools needs a value}"; shift 2 ;;
+        --tools-image)    TOOLS_IMAGE="${2:?--tools-image needs a value}"; shift 2 ;;
+        -w|--workdir)     WORKDIR="${2:?--workdir needs a value}"; shift 2 ;;
+        --engine)         ENGINE="${2:?--engine needs a value}"; shift 2 ;;
+        --update)         PULL=1; shift ;;
+        -n|--dry-run)     DRY=1; shift ;;
+        -h|--help)        usage; exit 0 ;;
+        --)               shift; break ;;
+        -*)               usage >&2; die "unknown option: $1" ;;
+        *)                break ;;
+    esac
+done
+
+case "$TOOLS_MODE" in image|host|none) ;; *) die "--tools must be image, host or none (got '$TOOLS_MODE')" ;; esac
+
+if [ -z "$ENGINE" ]; then
+    if command -v podman >/dev/null 2>&1; then ENGINE=podman
+    elif command -v docker >/dev/null 2>&1; then ENGINE=docker
+    else die "neither podman nor docker found"; fi
+fi
+
+if [ -z "$IMAGE" ]; then
+    if [ "$GPU" = 1 ]; then IMAGE="$REGISTRY/fedora-dev-cuda:latest"; else IMAGE="$REGISTRY/fedora-dev:latest"; fi
+fi
+
+cmd=("$ENGINE" run --rm -i)
+[ -t 0 ] && [ -t 1 ] && cmd+=(-t)
+[ "$PULL" = 1 ] && cmd+=(--pull=always)
+# Container root maps to you under rootless podman, so files written to /work stay yours.
+cmd+=(--security-opt label=disable -v "$WORKDIR:/work" -w /work -e TERM)
+[ -n "${DEVTOOLS_NO_DOTFILES:-}" ] && cmd+=(-e DEVTOOLS_NO_DOTFILES)
+
+case "$TOOLS_MODE" in
+    image) cmd+=(--mount "type=image,source=$TOOLS_IMAGE,target=/home/linuxbrew") ;;
+    host)
+        [ -d "$HOST_TOOLS_DIR" ] || die "--tools host: $HOST_TOOLS_DIR doesn't exist on this machine"
+        cmd+=(-v "$(realpath "$HOST_TOOLS_DIR"):/home/linuxbrew:ro") ;;
+esac
+
+if [ "$GPU" = 1 ]; then
+    if [ -e /dev/dxg ]; then                                   # WSL2
+        cmd+=(--device /dev/dxg -v /usr/lib/wsl:/usr/lib/wsl:ro)
+    elif [ -e /etc/cdi/nvidia.yaml ] || [ -e /var/run/cdi/nvidia.yaml ]; then
+        cmd+=(--device nvidia.com/gpu=all)
+    elif [ "$ENGINE" = docker ]; then
+        cmd+=(--gpus all)
+    else
+        die "--gpu: no WSL2 /dev/dxg and no NVIDIA CDI spec. Install nvidia-container-toolkit and run: sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml"
+    fi
+fi
+
+cmd+=("$IMAGE")
+
+INIT=". /home/linuxbrew/devtools/init.sh"
+if [ "$TOOLS_MODE" = none ]; then
+    [ $# -gt 0 ] && cmd+=("$@")
+elif [ $# -gt 0 ]; then
+    cmd+=(sh -c "$INIT; exec \"\$@\"" sh "$@")
+else
+    cmd+=(sh -c "$INIT; if command -v fish >/dev/null 2>&1; then exec fish; else exec bash; fi")
+fi
+
+if [ "$DRY" = 1 ]; then
+    printf '%q ' "${cmd[@]}"; echo
+    exit 0
+fi
+
+# An image mount needs the tools image present locally.
+if [ "$TOOLS_MODE" = image ]; then
+    if ! { "$ENGINE" image inspect "$TOOLS_IMAGE" >/dev/null 2>&1; }; then
+        echo "dev-shell: pulling $TOOLS_IMAGE" >&2
+        "$ENGINE" pull "$TOOLS_IMAGE"
+    fi
+fi
+exec "${cmd[@]}"

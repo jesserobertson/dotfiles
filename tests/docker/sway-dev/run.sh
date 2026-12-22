@@ -54,5 +54,5 @@ exec runuser -u ci -- env \
         bash /dotfiles-source/tests/docker/ubuntu/test-bootstrap.sh
         eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
         cd /dotfiles-source
-        bats tests/bats/install.bats tests/bats/shell-env.bats tests/bats/fish.bats
+        bats tests/bats/install.bats tests/bats/shell-env.bats tests/bats/fish.bats tests/bats/dev-shell.bats
     '

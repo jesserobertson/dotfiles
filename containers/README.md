@@ -1,28 +1,68 @@
 # Dev container images
 
 Built by `.github/workflows/build-dev-images.yml` and pushed to
-`ghcr.io/jesserobertson/<name>` on changes to `containers/**` or the dotfiles they
-apply (`dot_config/**`, `dot_bashrc.tmpl`, `dot_gitconfig.tmpl`). Each image runs
-`chezmoi init --apply --exclude=scripts` from this repo's `main`, so it has the dotfiles but not the
-heavyweight `run_` install scripts.
+`ghcr.io/jesserobertson/<name>` on changes to `containers/**` or the dotfiles.
 
-| Image | Dockerfile | Base | Notes |
+The design: **small immutable bases, with the tooling layered on when you want it.** Most of what
+you reach for (fish, helix, neovim, ripgrep, the dotfiles) is distro-independent, so it lives in one
+`dev-tools` image instead of being baked into every base. Rust work mostly doesn't need a container
+at all (it's just a binary); these images are for the GPU/deep-learning toolchain, WSL and CI.
+
+| Image | Dockerfile | Size | Notes |
 |-------|-----------|------|-------|
-| `ubuntu-dev-cuda` | `ubuntu-dev-cuda/Dockerfile` | `nvidia/cuda:<ver>-devel-ubuntu24.04` | Renamed from `cuda-dev` in Dec 2026 |
-| `fedora-dev` | `fedora-dev/Dockerfile` (`--target fedora-dev`) | `fedora-toolbox:44` | Headless; same dev tooling as the [sway-dev](https://github.com/jesserobertson/sway-dev) image, without the desktop or bootc layout |
-| `fedora-dev-cuda` | `fedora-dev/Dockerfile` (`--target fedora-dev-cuda`) | `fedora-dev` | Adds a deep-learning-development subset of CUDA 13.5 from NVIDIA's Fedora repo (7.6 GB image) |
+| `dev-tools` | `dev-tools/Dockerfile` (build from the repo root) | ~0.85 GB | `FROM scratch`. Its root is the content of `/home/linuxbrew`: `.linuxbrew/` (Homebrew + tools), `devtools/init.sh`, `devtools/dotfiles/` (snapshot of this repo). |
+| `fedora-dev` | `fedora-dev/Dockerfile` (`--target fedora-dev`) | ~1 GB | Plain `fedora:44` + gcc/clang/cmake/git etc. No fish, no editors, no dotfiles. |
+| `fedora-dev-cuda` | `fedora-dev/Dockerfile` (`--target fedora-dev-cuda`) | ~5 GB | `fedora-dev` + a slim CUDA 13.5 dev toolkit (see below). |
+| `ubuntu-dev-cuda` | `ubuntu-dev-cuda/Dockerfile` | | `nvidia/cuda:<ver>-devel-ubuntu24.04`, tooling baked in the old way. Renamed from `cuda-dev` in Dec 2026. |
 
-All run as root with fish as the login shell, with Homebrew in `/home/linuxbrew/.linuxbrew`.
+The old `ghcr.io/jesserobertson/cuda-dev` package is no longer updated. New packages on ghcr
+default to private: make them public in the package settings, or `podman login ghcr.io` first.
 
-The old `ghcr.io/jesserobertson/cuda-dev` package is no longer updated.
-New packages on ghcr default to private: make them public in the package settings, or
-`podman login ghcr.io` before pulling.
+## Layering the tools
+
+Homebrew hard-codes its prefix, so the layer has to end up at `/home/linuxbrew`. Two ways to get it there,
+both wrapped by scripts that chezmoi installs to `~/.local/bin` (not on Windows):
+
+**`dev-shell`: mount at run time** (the base stays untouched and small):
+
+```fish
+dev-shell                    # fedora-dev + tools (read-only mount), $PWD at /work, drops into fish
+dev-shell --gpu              # fedora-dev-cuda, GPU passed through
+dev-shell -i ubuntu:24.04    # any glibc base
+dev-shell --tools host       # bind-mount this machine's /home/linuxbrew instead of the image
+dev-shell --tools none       # no tools
+dev-shell -n                 # print the podman command instead of running it
+dev-shell -- cargo build     # run a command in the tools environment
+```
+
+It's `podman run --mount type=image,source=dev-tools,target=/home/linuxbrew ...`, so the tools
+are read-only and shared. On first use `init.sh` puts the tools on `PATH` and copies the dotfiles
+snapshot to `~/.local/share/chezmoi` and applies it (no network, no `run_` scripts; set
+`DEVTOOLS_NO_DOTFILES=1` to skip). Files written to `/work` stay yours under rootless podman.
+
+**`dev-layer`: bake it in** (one self-contained image, e.g. to import into WSL or share):
+
+```fish
+dev-layer fedora-dev-cuda               # -> localhost/fedora-dev-cuda-tools:latest
+dev-layer ubuntu:24.04 -t my/ubuntu-dev
+dev-layer fedora-dev -n                 # print the Containerfile
+```
+
+That's `COPY --from=dev-tools / /home/linuxbrew/` plus a profile hook, nothing more. Needs only glibc
+(Homebrew's bottles target an old glibc), so it works on Ubuntu and Fedora alike.
+
+Limits: the mounted layer is read-only and has Homebrew's git history stripped (saves 150 MB), so
+`brew install`/`brew update` inside won't work. Add a tool to the
+`TOOLS` list in `dev-tools/Dockerfile` and rebuild, or bake with `dev-layer` and install in the derived
+image. Files in the layer are owned by uid 1000 (read-only for everyone else). `--gpu` passthrough and
+`type=image` on Docker are untested here; `--mount type=image` needs Docker 28+ or podman 4+.
 
 ## Building locally
 
 ```fish
-podman build --target fedora-dev      -t fedora-dev      containers/fedora-dev   # ~3 GB
-podman build --target fedora-dev-cuda -t fedora-dev-cuda containers/fedora-dev   # ~7.6 GB, ~20 min cold
+podman build -f containers/dev-tools/Dockerfile -t dev-tools .                   # from the repo root; ~15 min cold
+podman build --target fedora-dev      -t fedora-dev      containers/fedora-dev   # ~1 GB
+podman build --target fedora-dev-cuda -t fedora-dev-cuda containers/fedora-dev   # ~5 GB, ~20 min cold
 podman build -t ubuntu-dev-cuda containers/ubuntu-dev-cuda
 ```
 
@@ -37,8 +77,8 @@ podman build -t ubuntu-dev-cuda containers/ubuntu-dev-cuda
 - **Slim by default.** `fedora-dev-cuda` installs a deep-learning *development* subset rather than the
   `cuda-toolkit` meta-package: `nvcc`, runtime/driver/NVRTC/NVML/profiler-API headers, the
   cuBLAS/cuSPARSE/cuSOLVER/cuFFT/cuRAND/nvJitLink dev packages, CUPTI and NVTX for profiling
-  hooks, and `cuobjdump`/`nvdisasm`/`compute-sanitizer`. That is ~4.3 GB of CUDA on top of the 3.3 GB
-  base (image 7.6 GB; the full toolkit makes it 12.5 GB). Left out: Nsight Systems/Compute (~2.7 GB),
+  hooks, and `cuobjdump`/`nvdisasm`/`compute-sanitizer`. That is ~4.3 GB of CUDA on top of the ~1 GB
+  base (image ~5.3 GB; the full toolkit would make it roughly 10 GB). Left out: Nsight Systems/Compute (~2.7 GB),
   NPP (~1.5 GB), GPUDirect Storage, `cuda-gdb`. Need them? Either
   `--build-arg CUDA_PACKAGES=cuda-toolkit` for everything, or `dnf install nsight-systems-13-5` in a
   running container.
@@ -56,16 +96,24 @@ podman build -t ubuntu-dev-cuda containers/ubuntu-dev-cuda
 
 ## Using them in WSL2
 
-Export the image to a tarball and import it as a distro (PowerShell):
+WSL imports a rootfs tarball, so bake the tools in first (`dev-layer` needs a Linux shell with
+podman, e.g. an existing WSL distro; it isn't installed on Windows itself), then export and import
+(PowerShell for the last steps):
 
+```sh
+# in any Linux/WSL shell with podman and the dotfiles applied
+dev-layer fedora-dev-cuda -t localhost/fedora-dev-cuda-tools        # fedora-dev-cuda + dev-tools
+podman create --name tmp localhost/fedora-dev-cuda-tools
+podman export tmp -o fedora-dev-cuda.tar && podman rm tmp
+```
 ```powershell
-podman pull ghcr.io/jesserobertson/fedora-dev-cuda:latest
-podman create --name tmp ghcr.io/jesserobertson/fedora-dev-cuda:latest
-podman export tmp -o fedora-dev-cuda.tar
-podman rm tmp
 wsl --import fedora-dev-cuda C:\WSL\fedora-dev-cuda .\fedora-dev-cuda.tar
 wsl -d fedora-dev-cuda
 ```
+
+Inside, `. /home/linuxbrew/devtools/init.sh` (a login shell does it via `/etc/profile.d`) puts the tools on
+`PATH` and applies the dotfiles on first use. Prefer to keep the distro small? Import plain
+`fedora-dev-cuda` and mount the tools from a container instead (`dev-shell --gpu`).
 
 Untested so far: I could build the images and compile CUDA code, but not run `wsl --import`
 or see the GPU from inside it. Things to check when first trying it: `nvidia-smi` works

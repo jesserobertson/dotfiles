@@ -1,0 +1,2 @@
+# Used by the repo-root build context of containers/dev-tools (keeps the upload small)
+.git

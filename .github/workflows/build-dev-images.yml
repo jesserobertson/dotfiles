@@ -1,9 +1,11 @@
 name: Build dev base images
 
-# ubuntu-dev-cuda  Ubuntu 24.04 + CUDA (nvidia/cuda base)
-# fedora-dev       Fedora toolbox + dev tooling + dotfiles
-# fedora-dev-cuda  fedora-dev + NVIDIA CUDA toolkit
-# Each is pushed to ghcr.io/jesserobertson/<name>.
+# dev-tools        Homebrew prefix + tools + dotfiles snapshot, as a distro-independent layer
+# fedora-dev       plain Fedora + compilers (no personal tooling)
+# fedora-dev-cuda  fedora-dev + slim NVIDIA CUDA dev toolkit
+# ubuntu-dev-cuda  Ubuntu 24.04 + CUDA (nvidia/cuda base), tooling baked in
+# Each is pushed to ghcr.io/jesserobertson/<name>. Tools are layered onto the bases
+# with dev-shell / dev-layer (dot_local/bin).
 
 on:
   push:
@@ -14,6 +16,8 @@ on:
       - dot_config/**
       - dot_bashrc.tmpl
       - dot_gitconfig.tmpl
+      - dot_local/**
+      - .chezmoi*
   workflow_dispatch:
     inputs:
       ubuntu_cuda_version:
@@ -36,6 +40,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # The dotfiles snapshot comes from the build context, so this one builds from the repo root
+          - image: dev-tools
+            context: .
+            file: containers/dev-tools/Dockerfile
+            target: dev-tools
+            cuda_kind: none
+            cache_from: dev-tools
+            cache_to: "true"
           - image: ubuntu-dev-cuda
             context: containers/ubuntu-dev-cuda
             target: ""
@@ -97,12 +109,23 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
           target: ${{ matrix.target }}
           push: true
           build-args: ${{ steps.vars.outputs.build_args }}
           tags: ${{ steps.vars.outputs.tags }}
           cache-from: type=gha,scope=${{ matrix.cache_from }}
           cache-to: ${{ matrix.cache_to == 'true' && format('type=gha,mode=max,scope={0}', matrix.image) || '' }}
+
+      # Layer the pushed tools onto a different distro with dev-layer and run them:
+      # proves the layer is self-contained and distro-independent.
+      - name: Smoke test dev-tools (bake onto ubuntu:24.04)
+        if: matrix.image == 'dev-tools'
+        env:
+          DEVBOX_TOOLS_IMAGE: ghcr.io/jesserobertson/dev-tools:latest
+        run: |
+          bash dot_local/bin/executable_dev-layer ubuntu:24.04 --engine docker -t dev-tools-smoke
+          docker run --rm dev-tools-smoke sh -c '. /home/linuxbrew/devtools/init.sh && fish --version && rg --version | head -1 && hx --version && test -f "$HOME/.config/fish/config.fish"'
 
       # Compile/link checks (no GPU needed). The image is already pushed by now,
       # so a failure here flags a bad :latest rather than preventing it.

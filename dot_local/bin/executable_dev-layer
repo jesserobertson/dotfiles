@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# dev-layer: bake the dev-tools layer into a derived image of any base.
+#
+# Use this when you want one self-contained image (e.g. to import into WSL, or to
+# share) rather than mounting the tools at run time with dev-shell. The base image
+# stays untouched; the result is a new local image tagged -t.
+#
+#   dev-layer fedora-dev-cuda               -> localhost/fedora-dev-cuda-tools:latest
+#   dev-layer ubuntu:24.04 -t my/ubuntu-dev
+#   dev-layer fedora-dev -n                 print the Containerfile only
+set -euo pipefail
+
+REGISTRY="${DEVBOX_REGISTRY:-ghcr.io/jesserobertson}"
+TOOLS_IMAGE="${DEVBOX_TOOLS_IMAGE:-$REGISTRY/dev-tools:latest}"
+ENGINE="${DEVBOX_ENGINE:-}"
+BASE="" TAG="" DRY=0
+
+usage() {
+    cat <<'USAGE'
+Usage: dev-layer BASE_IMAGE [options]
+
+  -t, --tag TAG           name for the new image (default: localhost/<base>-tools:latest)
+      --tools-image IMG   dev-tools image to copy in (default: <registry>/dev-tools:latest)
+      --engine ENGINE     podman or docker (default: podman if installed, else docker)
+  -n, --dry-run           print the Containerfile instead of building
+  -h, --help              this help
+
+A bare name like "fedora-dev" is taken to be <registry>/fedora-dev:latest.
+USAGE
+}
+die() { echo "dev-layer: $*" >&2; exit 2; }
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -t|--tag)         TAG="${2:?--tag needs a value}"; shift 2 ;;
+        --tools-image)    TOOLS_IMAGE="${2:?--tools-image needs a value}"; shift 2 ;;
+        --engine)         ENGINE="${2:?--engine needs a value}"; shift 2 ;;
+        -n|--dry-run)     DRY=1; shift ;;
+        -h|--help)        usage; exit 0 ;;
+        -*)               usage >&2; die "unknown option: $1" ;;
+        *)                [ -z "$BASE" ] || die "only one base image allowed"; BASE="$1"; shift ;;
+    esac
+done
+[ -n "$BASE" ] || { usage >&2; die "missing BASE_IMAGE"; }
+
+# bare "name" or "name:tag" with no registry/path -> our registry
+case "$BASE" in */*) ;; fedora-dev|fedora-dev-cuda|ubuntu-dev-cuda|fedora-dev:*|fedora-dev-cuda:*|ubuntu-dev-cuda:*)
+    case "$BASE" in *:*) BASE="$REGISTRY/$BASE" ;; *) BASE="$REGISTRY/$BASE:latest" ;; esac ;; esac
+
+if [ -z "$TAG" ]; then
+    name="${BASE##*/}"; name="${name%%:*}"
+    TAG="localhost/${name}-tools:latest"
+fi
+
+containerfile() {
+    cat <<CF
+FROM $TOOLS_IMAGE AS tools
+FROM $BASE
+COPY --from=tools / /home/linuxbrew/
+ENV HOMEBREW_PREFIX=/home/linuxbrew/.linuxbrew HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ANALYTICS=1
+ENV PATH=/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:\$PATH
+ENV SHELL=/home/linuxbrew/.linuxbrew/bin/fish
+RUN printf '%s\n' '. /home/linuxbrew/devtools/init.sh' > /etc/profile.d/devtools.sh
+CMD ["sh", "-c", ". /home/linuxbrew/devtools/init.sh; exec fish"]
+CF
+}
+
+if [ "$DRY" = 1 ]; then containerfile; exit 0; fi
+
+if [ -z "$ENGINE" ]; then
+    if command -v podman >/dev/null 2>&1; then ENGINE=podman
+    elif command -v docker >/dev/null 2>&1; then ENGINE=docker
+    else die "neither podman nor docker found"; fi
+fi
+ctx="$(mktemp -d)"; trap 'rm -rf "$ctx"' EXIT
+containerfile > "$ctx/Containerfile"
+"$ENGINE" build -t "$TAG" -f "$ctx/Containerfile" "$ctx"
+echo "dev-layer: built $TAG"
