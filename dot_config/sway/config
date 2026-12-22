@@ -35,9 +35,13 @@ set $menu $rofi_cmd -show combi -combi-modes drun#run -modes combi
 # (wallpaper IMAGE), which also re-themes everything with wallust.
 output * bg ~/.config/sway/wallpaper fill
 
-# Monitor layout: kanshi turns the laptop panel off when docked
-# (~/.config/kanshi/config). Restarted on reload so profile edits apply.
+# Monitor layout: kanshi picks the profile (~/.config/kanshi/config).
+# Restarted on reload so profile edits apply.
 exec_always sh -c 'pkill -x kanshi; exec kanshi'
+
+# Laptop panel follows the lid: off when closed, on when opened.
+bindswitch --reload --locked lid:on  output eDP-1 disable
+bindswitch --reload --locked lid:off output eDP-1 enable
 
 #
 # Example configuration:
@@ -68,7 +72,7 @@ titlebar_padding 6 3
 hide_edge_borders smart
 gaps inner 6
 gaps outer 0
-smart_gaps on
+smart_gaps off
 
 #                       border   background text   indicator child_border
 client.focused          $accent  $accent    $bg    $alt      $accent
@@ -160,6 +164,10 @@ input type:keyboard {
     bindsym $mod+Down focus down
     bindsym $mod+Up focus up
     bindsym $mod+Right focus right
+
+    # Jump between screens / send the workspace to the other screen
+    bindsym $mod+Tab focus output next
+    bindsym $mod+Shift+Tab move workspace to output next
 
     # Move the focused window with the same, but add Shift
     bindsym $mod+Shift+$left move left

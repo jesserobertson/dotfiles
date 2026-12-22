@@ -2,17 +2,18 @@
 # Started from sway (exec_always in ~/.config/sway/config). Each profile also
 # (re)starts swayidle with its own lock/screen-off timeouts (~/.local/bin/sway-idle).
 
-# Docked: any external monitor connected -> use it alone, laptop panel off.
-# `*` matches whichever external output appears (DP-5, DP-6, HDMI-A-1, ...),
-# at its preferred mode.
+# Docked: any external monitor connected -> external at 0,0, laptop panel below
+# it. The panel is switched off on lid close / on at lid open by bindswitch in
+# ~/.config/sway/config. `*` matches whichever external output appears
+# (DP-5, DP-6, HDMI-A-1, ...), at its preferred mode.
 profile docked {
-    output eDP-1 disable
+    output eDP-1 enable scale 1.25 position 0,1080
     output * enable position 0,0
     exec ~/.local/bin/sway-idle docked
 }
 
 # Undocked: just the laptop panel.
 profile mobile {
-    output eDP-1 enable position 0,0
+    output eDP-1 enable scale 1.25 position 0,0
     exec ~/.local/bin/sway-idle mobile
 }
