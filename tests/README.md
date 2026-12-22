@@ -78,18 +78,19 @@ tests/
 │   ├── functions.Tests.ps1
 │   └── install-rust.Tests.ps1     # Get-RustupTargetTriple/Get-DefaultRustHomes from scripts/install-rust.ps1
 └── docker/                         # Docker E2E tests
-    └── ubuntu/
-        ├── Dockerfile
-        ├── test-bootstrap.sh          # Full bootstrap using local/GitHub source
-        ├── test-bootstrap-offline.sh  # Offline bootstrap using a mock repo
-        └── run-bats-tests.sh          # Runs install.bats/shell-env.bats/fish.bats post-bootstrap
+    ├── ubuntu/
+    │   ├── Dockerfile
+    │   ├── test-bootstrap.sh          # Full bootstrap using local/GitHub source
+    │   ├── test-bootstrap-offline.sh  # Offline bootstrap using a mock repo
+    │   └── run-bats-tests.sh          # Runs install.bats/shell-env.bats/fish.bats post-bootstrap
+    └── sway-dev/
+        └── run.sh                     # Runs inside ghcr.io/jesserobertson/sway-dev: bootstrap + bats
 ```
 
-There is no `docker-compose.yml` and no `docker/macos/` directory in this repo
-today — macOS is tested natively via GitHub Actions (`test-dotfiles.yml`'s
-`test-macos` job), not via a local Linux-simulated container. `run-tests.sh`
-still advertises a `-p macos` option, but there's no `docker/macos/Dockerfile`
-backing it, so it currently fails with "Dockerfile not found for platform:
+There is no `docker-compose.yml` and no `docker/macos/` directory in this repo.
+macOS is **untested**: the `test-macos` and `full-install-macos` CI jobs were removed in
+December 2026 (no Macs in use). `run-tests.sh` still advertises a `-p macos` option, but there's
+no `docker/macos/Dockerfile` backing it, so it fails with "Dockerfile not found for platform:
 macos" — only `-p ubuntu` (the default) actually works locally.
 
 ## Quick Start
@@ -338,18 +339,21 @@ Both test types (bats and Docker) can be integrated into CI/CD pipelines.
 
 ### GitHub Actions
 
-Automated tests run on every push and pull request via `.github/workflows/test-dotfiles.yml`, which has six jobs:
+Automated tests run on every push and pull request via `.github/workflows/test-dotfiles.yml`, which has these jobs:
 
 **Smoke tests** (validate templates/syntax, run once per push/PR):
 - `test-ubuntu` — builds `docker/ubuntu`, runs the online bootstrap
   (`test-bootstrap.sh`) against the checked-out repo, then `run-bats-tests.sh`
   (`install.bats`, `shell-env.bats`, `fish.bats`)
-- `test-macos` — runs natively on a `macos-latest` runner
+- `test-sway-dev` — runs `docker/sway-dev/run.sh` inside
+  `ghcr.io/jesserobertson/sway-dev:latest` (the image the daily-driver machine is built
+  from): bootstrap, then the same three bats files. Frees runner disk first (the image is
+  ~10 GB) and caches the container's own Homebrew prefix
 - `test-windows` — validates PowerShell syntax (including rendering
   `*.ps1.tmpl` files first), Pester unit tests, and a `chezmoi --dry-run`
 
 **Full install jobs** (gated on the matching smoke test passing):
-- `full-install-ubuntu` / `full-install-macos` / `full-install-windows` — a
+- `full-install-ubuntu` / `full-install-windows` — a
   real, undiluted `chezmoi init --apply` with `DOTFILES_FULL_INSTALL=1`, since
   the smoke tests above skip heavy packages or only dry-run
 
@@ -378,6 +382,16 @@ bats --formatter junit bats/*.bats > test-results.xml
 - Runnable locally via `./run-tests.sh` or `docker build`/`docker run` (see
   Quick Start above) — the only platform with a local Docker path today
 
+### Fedora / sway-dev (container on GitHub Actions + local)
+- Tests against the real daily-driver OS image rather than a stand-in distro
+- The image is a bootc/ostree layout, which a normal container isn't:
+  `/home` → `var/home`, `/usr/local` → `../var/usrlocal` (dangling), and `/var` is empty.
+  `run.sh` creates `/var/tmp` (Homebrew's Linux sandbox needs it; without it the
+  `ca-certificates` post-install silently fails and brewed git can't verify TLS) and
+  `/var/usrlocal` (for bats)
+- Homebrew refuses to run as root, so `run.sh` creates an unprivileged user and runs as that
+- Locally: see "Inside the sway-dev image" in the top-level README
+
 ### Windows (GitHub Actions + local)
 - CI validates PowerShell syntax (including chezmoi-templated `.ps1.tmpl`
   files, rendered before parsing), runs Pester unit tests
@@ -387,12 +401,11 @@ bats --formatter junit bats/*.bats > test-results.xml
 - No Windows container path exists for local Docker-based testing — Windows
   containers require a Windows Docker host, which this repo doesn't set up
 
-### macOS (Native - GitHub Actions)
-- Runs on actual macOS runners in CI/CD
-- Full macOS environment with real Homebrew
-- Tests both formulae and casks
-- Validates actual macOS-specific features
-- **Slower**: 5-10 minutes due to actual package installation
+### macOS (untested)
+- No CI jobs since December 2026; the macOS-specific config (casks, aerospace, etc.) is kept
+  but not exercised
+- To bring it back, restore the `test-macos` / `full-install-macos` jobs from git history
+  (`git log -S"test-macos" -- .github/workflows/test-dotfiles.yml`) and expect to fix things up
 
 ### Advanced: True macOS Containers (dockur/macos)
 

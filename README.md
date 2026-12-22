@@ -478,6 +478,15 @@ bash tests/docker/ubuntu/test-bootstrap.sh       # full bootstrap
 bash tests/docker/ubuntu/test-bootstrap-offline.sh  # offline/mock
 ```
 
+**Inside the sway-dev image (podman or docker):**
+```sh
+podman run --rm --security-opt label=disable -e CI_UID=$(id -u) \
+  -v "$PWD:/dotfiles-source:ro" ghcr.io/jesserobertson/sway-dev:latest \
+  bash /dotfiles-source/tests/docker/sway-dev/run.sh
+```
+Runs the bootstrap and bats tests as an unprivileged user (about 4 minutes; the image is ~10 GB).
+Set `BOOTSTRAP_TIMEOUT` (seconds, default 900 here) on a slow network.
+
 **bats shell tests (after install):**
 ```sh
 bats tests/bats/install.bats tests/bats/shell-env.bats tests/bats/fish.bats
@@ -508,6 +517,11 @@ The testing framework validates the **two-step setup** (dotfiles first, then too
 - ✅ **OS detection**: Platform-specific path handling
 - ✅ **Windows**: Pester tests for PowerShell functions, chezmoi dry-run
 
+CI runs on Ubuntu, Windows, and inside the
+[sway-dev](https://github.com/jesserobertson/sway-dev) image (`test-sway-dev`: the
+same Fedora image the daily-driver machine is built from, run as a container on an Ubuntu
+runner; see `tests/docker/sway-dev/run.sh`). macOS has no CI jobs.
+
 These are smoke tests: Windows only does a `--dry-run` and Ubuntu skips
 heavy packages, so they can't catch bugs that only surface when scripts
 actually execute for real. Once these smoke tests pass, `full-install-ubuntu`
@@ -529,10 +543,12 @@ tests/
 │   ├── functions.Tests.ps1
 │   └── install-rust.Tests.ps1
 └── docker/
-    └── ubuntu/
-        ├── Dockerfile
-        ├── test-bootstrap.sh           # Online: chezmoi apply + run_onchange_ scripts
-        └── test-bootstrap-offline.sh   # Offline: mock repo, dotfiles only
+    ├── ubuntu/
+    │   ├── Dockerfile
+    │   ├── test-bootstrap.sh           # Online: chezmoi apply + run_onchange_ scripts
+    │   └── test-bootstrap-offline.sh   # Offline: mock repo, dotfiles only
+    └── sway-dev/
+        └── run.sh                      # Runs inside the sway-dev image: bootstrap + bats
 ```
 
 ### Standalone Verification
@@ -543,6 +559,19 @@ On any system after install:
 ```
 
 Checks Homebrew, installed packages (via `packages/brewfile.tmpl`), dotfiles, and shell environment consistency.
+
+## Container Images
+
+`containers/` holds the dev base images, built and pushed to `ghcr.io/jesserobertson/` by
+`.github/workflows/build-dev-images.yml`. Each applies these dotfiles on top.
+
+| Image | Base | Notes |
+|-------|------|-------|
+| `ubuntu-dev-cuda` | `nvidia/cuda` on Ubuntu 24.04 | Previously `cuda-dev` |
+| `fedora-dev` | Fedora 44 toolbox | Headless: same dev tooling as the sway-dev image, no desktop |
+| `fedora-dev-cuda` | `fedora-dev` | Adds the NVIDIA CUDA toolkit (no driver; WSL supplies it) |
+
+See [containers/README.md](containers/README.md) for building, using them in WSL, and CUDA notes.
 
 ## Advanced Features
 
