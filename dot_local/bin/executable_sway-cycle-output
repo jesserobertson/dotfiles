@@ -1,0 +1,19 @@
+#!/bin/sh
+# Usage: sway-cycle-output focus | move
+#   focus: focus the next active output (wraps around)
+#   move:  move the focused workspace to the next active output
+# Needed because sway has no "next" output target (unlike i3).
+action=${1:-focus}
+target=$(swaymsg -r -t get_outputs | python3 -I -c '
+import json, sys
+outs = [o for o in json.load(sys.stdin) if o.get("active")]
+outs.sort(key=lambda o: (o["rect"]["y"], o["rect"]["x"]))
+names = [o["name"] for o in outs]
+cur = next((o["name"] for o in outs if o.get("focused")), names[0])
+print(names[(names.index(cur) + 1) % len(names)])
+')
+[ -n "$target" ] || exit 1
+case $action in
+    move) swaymsg "move workspace to output $target" ;;
+    *)    swaymsg "focus output $target" ;;
+esac

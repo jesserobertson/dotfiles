@@ -166,8 +166,9 @@ input type:keyboard {
     bindsym $mod+Right focus right
 
     # Jump between screens / send the workspace to the other screen
-    bindsym $mod+Tab focus output next
-    bindsym $mod+Shift+Tab move workspace to output next
+    # (sway has no "output next", so a small script cycles through outputs)
+    bindsym $mod+Tab exec ~/.local/bin/sway-cycle-output focus
+    bindsym $mod+Shift+Tab exec ~/.local/bin/sway-cycle-output move
 
     # Move the focused window with the same, but add Shift
     bindsym $mod+Shift+$left move left
