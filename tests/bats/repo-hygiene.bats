@@ -20,8 +20,8 @@ REPO_ROOT="$(cd "$(dirname "$BATS_TEST_FILENAME")/../.." && pwd)"
     [ -e "$REPO_ROOT/dot_config/fish/conf.d/git-abbrs.fish" ]
 }
 
-@test "dot_config/tmux/tmux.conf exists" {
-    [ -e "$REPO_ROOT/dot_config/tmux/tmux.conf" ]
+@test "dot_config/tmux/tmux.conf.tmpl exists" {
+    [ -e "$REPO_ROOT/dot_config/tmux/tmux.conf.tmpl" ]
 }
 
 @test ".chezmoiignore.tmpl exists" {
