@@ -72,13 +72,13 @@ if [ -d "$_local_src" ]; then
     fi
 
     # Use file:// URL to initialize from local git repo
-    timeout 300 chezmoi init --apply file:///tmp/dotfiles-source-copy || {
+    timeout "${BOOTSTRAP_TIMEOUT:-300}" chezmoi init --apply file:///tmp/dotfiles-source-copy || {
         echo "Bootstrap failed"
         exit 1
     }
 else
     echo "Using GitHub repository"
-    timeout 300 chezmoi init https://github.com/jesserobertson/dotfiles.git --apply || {
+    timeout "${BOOTSTRAP_TIMEOUT:-300}" chezmoi init https://github.com/jesserobertson/dotfiles.git --apply || {
         echo "Bootstrap failed"
         exit 1
     }

@@ -60,6 +60,49 @@ jobs:
             [ -x "$bp" ] && eval "$($bp shellenv)" && break; done
           bats tests/bats/install.bats tests/bats/shell-env.bats tests/bats/fish.bats
 
+  test-sway-dev:
+    name: Test on sway-dev (Fedora Sway Atomic)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    # Runs the bootstrap and bats tests inside ghcr.io/jesserobertson/sway-dev,
+    # the image my daily-driver machine is built from, so CI exercises the real
+    # environment (Fedora, /home -> /var/home, the image's own packages).
+    #
+    # Not using the job-level `container:` key: the image is ~10 GB unpacked and
+    # the runner is tight on disk, so free space *before* pulling it.
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force
+          df -h /
+
+      - name: Cache Homebrew (container's own prefix)
+        uses: actions/cache@v6
+        with:
+          path: ~/sway-dev-linuxbrew
+          key: sway-dev-linuxbrew-${{ hashFiles('packages/brewfile.tmpl') }}
+          restore-keys: sway-dev-linuxbrew-
+
+      - name: Pull sway-dev image
+        run: |
+          docker pull ghcr.io/jesserobertson/sway-dev:latest
+          df -h /
+
+      - name: Run bootstrap and bats tests in sway-dev
+        run: |
+          mkdir -p "$HOME/sway-dev-linuxbrew"
+          docker run --rm \
+            -e CI_UID="$(id -u)" \
+            -v "$GITHUB_WORKSPACE:/dotfiles-source:ro" \
+            -v "$HOME/sway-dev-linuxbrew:/home/linuxbrew/.linuxbrew" \
+            ghcr.io/jesserobertson/sway-dev:latest \
+            bash /dotfiles-source/tests/docker/sway-dev/run.sh
+
   test-windows:
     name: Test on Windows
     runs-on: windows-latest
