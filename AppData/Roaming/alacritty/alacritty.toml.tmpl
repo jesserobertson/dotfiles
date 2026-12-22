@@ -18,10 +18,10 @@ blur = true
 startup_mode = "Maximized"
 padding = { x = 7, y = 5 }
 
-# PowerShell hosting a fresh psmux session (auto-named) for every new window.
+# Plain PowerShell for every new window. Run `psmux new-session` manually when wanted.
 [terminal.shell]
 program = "pwsh"
-args = ["-NoLogo", "-NoExit", "-Command", "Remove-Item Env:PSMUX_SESSION -ErrorAction SilentlyContinue; psmux new-session"]
+args = ["-NoLogo"]
 
 [keyboard]
 bindings = [
