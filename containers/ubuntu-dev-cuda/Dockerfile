@@ -22,7 +22,7 @@ USER linuxbrew
 RUN NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
 RUN brew install \
-    bat bat-extras eza fd fish fzf jq just neovim ripgrep starship zoxide
+    bat bat-extras eza fd fish fzf jq just ripgrep starship zoxide
 
 USER root
 RUN curl -fsSL https://pixi.sh/install.sh | bash

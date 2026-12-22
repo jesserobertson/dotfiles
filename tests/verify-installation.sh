@@ -171,9 +171,6 @@ if command -v brew >/dev/null 2>&1; then
                     "jq")
                         test_command "which jq" "jq (JSON processor)"
                         ;;
-                    "neovim")
-                        test_command "which nvim" "Neovim"
-                        ;;
                     "nodejs")
                         test_command "which node" "Node.js"
                         ;;
@@ -208,7 +205,6 @@ if command -v brew >/dev/null 2>&1; then
 
         # Basic fallback checks for common tools
         test_command "which fish" "Fish shell"
-        test_command "which nvim" "Neovim" true
         test_command "which git" "Git"
     fi
 
@@ -271,7 +267,6 @@ test_file_exists "$HOME/.zshrc" "Zsh configuration"
 test_file_exists "$HOME/.bashrc" "Bash configuration"
 test_file_exists "$HOME/.config" "Config directory"
 test_file_exists "$HOME/.config/fish" "Fish shell configuration" true
-test_file_exists "$HOME/.config/nvim" "Neovim configuration" true
 test_file_exists "$HOME/.config/alacritty" "Alacritty configuration" true
 test_file_exists "$HOME/.config/starship.toml" "Starship configuration" true
 test_file_exists "$HOME/.editorconfig" "EditorConfig" true

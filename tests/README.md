@@ -69,7 +69,6 @@ tests/
 │   ├── install.bats               # Post-bootstrap verification (Docker/CI)
 │   ├── shell-env.bats             # EDITOR/PAGER/CONFIG/PATH consistency across bash/zsh/fish
 │   ├── fish.bats                  # Fish-specific startup, config, and tool-init checks
-│   ├── developer-layout.bats      # Developer project tmux layout
 │   ├── tmux-scripts.bats          # Tmux helper scripts
 │   ├── dev-shell.bats             # dev-shell / dev-layer container helper scripts (--dry-run, no engine needed)
 │   └── helpers/
@@ -124,13 +123,13 @@ cd tests
 ./run-local-tests.sh
 
 # Run specific test suite
-./run-local-tests.sh -t developer-layout
+./run-local-tests.sh -t fish
 
 # Run with verbose output
 ./run-local-tests.sh -v
 
 # Run bats directly for more control
-bats bats/developer-layout.bats
+bats bats/fish.bats
 ```
 
 ### E2E Bootstrap Tests (Slow - For CI/CD)
@@ -211,16 +210,16 @@ brew install bats-core bats-support bats-assert bats-file
 ./run-local-tests.sh
 
 # Run specific test file
-./run-local-tests.sh -t developer-layout
+./run-local-tests.sh -t fish
 
 # Run with verbose output
 ./run-local-tests.sh -v
 
 # Run bats directly (for more control)
-bats bats/developer-layout.bats
+bats bats/fish.bats
 
 # Run bats with TAP output (for CI)
-bats --tap bats/developer-layout.bats
+bats --tap bats/fish.bats
 
 # Run bats with timing info
 bats --timing bats/*.bats
@@ -244,14 +243,6 @@ bats --timing bats/*.bats
 - EDITOR/PAGER/CONFIG set correctly, `init_cached` helper defined
 - starship/zoxide/fzf fish integrations run without errors
 
-**Developer Layout** (`bats/developer-layout.bats`) - 15 tests
-- Tests automatic tmux layout for Developer projects
-- Validates 3-pane layout creation
-- Checks pane commands (nvim, claude) and paths
-- Tests layout across multiple projects
-- Negative tests (non-Developer directories)
-- Edge cases (additional splits, active pane, size ratios)
-
 **Tmux Scripts** (`bats/tmux-scripts.bats`) - 6 tests
 - Tests setup-dev-layout.sh script existence and execution
 - Validates tmux hooks configuration
@@ -260,9 +251,7 @@ bats --timing bats/*.bats
 **Total: 67 tests.** `docker/ubuntu/run-bats-tests.sh` runs `install.bats`,
 `shell-env.bats`, and `fish.bats` (46 tests) after a real bootstrap inside the
 Docker container — those three need the packages/dotfiles a bootstrap
-provides. `developer-layout.bats` and `tmux-scripts.bats` (21 tests) are
-meant for a local machine with tmux and an existing `~/Developer` layout, and
-aren't wired into the Docker flow.
+provides.
 
 ### Test Coverage
 
@@ -270,11 +259,9 @@ aren't wired into the Docker flow.
 - ✅ Shell environment variable consistency across bash/zsh/fish (15 tests)
 - ✅ Fish startup, config parsing, and tool integrations (13 tests)
 - ✅ Post-bootstrap package/config verification (18 tests)
-- ✅ Developer project automatic layout (15 tests)
 - ✅ Tmux configuration and scripts (6 tests)
 
 **Not Yet Covered:**
-- ⏸️ Sesh integration scripts
 - ⏸️ PowerShell environment variable consistency (Pester covers function
   units in `tests/powershell/`, but not env-var consistency the way
   `shell-env.bats` does for bash/zsh/fish)
@@ -444,7 +431,7 @@ For local development on Linux with KVM, you can use [dockur/macos](https://gith
 5. **Package Installation**: Verifies all Brewfile packages are installed
 
 ### Verification Checks
-- **Core Tools** (always installed): git, fish, jq, tmux, neovim, bat, fzf, gh
+- **Core Tools** (always installed): git, fish, jq, tmux, bat, fzf, gh
 - **Optional/heavy toolchains** (only with `DOTFILES_FULL_INSTALL=1`,
   independent of CI/container mode): Go, Node.js
 - **Skipped in containers** (`packages/brewfile.tmpl`'s `$skip_heavy`, tied

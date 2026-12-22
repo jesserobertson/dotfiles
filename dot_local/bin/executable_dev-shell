@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # dev-shell: run a small, immutable dev container with the standard tooling layered in.
 #
-# The tooling (Homebrew + fish, helix, neovim, ripgrep, ... + the dotfiles) lives in
+# The tooling (Homebrew + fish, helix, ripgrep, ... + the dotfiles) lives in
 # the separate dev-tools image (containers/dev-tools in the dotfiles repo) and is
 # mounted into the container at run time, so the base image stays small and the
 # same layer works on any glibc base. See also: dev-layer (bake it into an image).

@@ -1,7 +1,7 @@
 Import-Module "$PSScriptRoot/functions.psm1"
 Import-Module "$PSScriptRoot/gittools.psm1"
 
-# Use XDG base dirs so tools like Neovim find config in ~/.config rather than AppData
+# Use XDG base dirs so tools like Helix find config in ~/.config rather than AppData
 # XDG_DATA_HOME is captured into $DataHome (reused below for PsModulePath/paths),
 # so it stays hand-written rather than folded into the .env_vars loop.
 $DataHome = Set-EnvDefault XDG_DATA_HOME   @($HOME, ".local", "share")

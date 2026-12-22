@@ -36,9 +36,9 @@ usage() {
     echo "  -t, --test SUITE      Run specific test suite (default: all)"
     if [ "$BATS_AVAILABLE" = true ]; then
         echo "                        Available (bats): install, shell-env, fish, syntax, templates,"
-        echo "                        repo-hygiene, developer-layout, tmux-scripts"
+        echo "                        repo-hygiene"
     else
-        echo "                        Available (legacy): developer-layout, shell-env"
+        echo "                        Available (legacy): shell-env"
         echo "                        Note: Install bats-core for improved test experience"
     fi
     echo "  -v, --verbose         Verbose output"
@@ -53,7 +53,7 @@ usage() {
     echo "Examples:"
     echo "  $0 --quick                     # Quick validation (fastest)"
     echo "  $0                              # Run all feature tests"
-    echo "  $0 -t developer-layout         # Test Developer project layout only"
+    echo "  $0 -t fish                     # Fish shell tests only"
     echo "  $0 -v                          # Run all tests with verbose output"
     if [ "$BATS_AVAILABLE" = true ]; then
         echo "  $0 --no-bats                   # Use legacy test scripts"
@@ -158,14 +158,6 @@ run_all_bats_tests() {
 run_all_legacy_tests() {
     local failed=0
 
-    # Developer layout test
-    if [ -x "$SCRIPT_DIR/test-developer-layout.sh" ]; then
-        if ! run_legacy_test "Developer Layout" "$SCRIPT_DIR/test-developer-layout.sh"; then
-            failed=1
-        fi
-        echo ""
-    fi
-
     # Shell environment test
     if [ -x "$SCRIPT_DIR/test-shell-env.sh" ]; then
         if ! run_legacy_test "Shell Environment" "$SCRIPT_DIR/test-shell-env.sh"; then
@@ -192,24 +184,6 @@ main() {
     echo -e "${BLUE}Local Dotfiles Tests${NC}"
     echo -e "${BLUE}================================${NC}"
     echo ""
-
-    # Generate setup.bash from template if needed (for bats tests)
-    if [ "$BATS_AVAILABLE" = true ] && [ "$USE_BATS" = true ]; then
-        local setup_template="$BATS_DIR/helpers/setup.bash.tmpl"
-        local setup_file="$BATS_DIR/helpers/setup.bash"
-
-        if [ -f "$setup_template" ]; then
-            # Generate if setup.bash doesn't exist or template is newer
-            if [ ! -f "$setup_file" ] || [ "$setup_template" -nt "$setup_file" ]; then
-                if command -v chezmoi >/dev/null 2>&1; then
-                    log "Generating setup.bash from template..."
-                    chezmoi execute-template < "$setup_template" > "$setup_file"
-                else
-                    warning "chezmoi not found, using existing setup.bash"
-                fi
-            fi
-        fi
-    fi
 
     # Show test framework being used
     if [ "$BATS_AVAILABLE" = true ] && [ "$USE_BATS" = true ]; then

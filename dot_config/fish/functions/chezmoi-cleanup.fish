@@ -122,9 +122,6 @@ function chezmoi-cleanup --description "Nuke all brew/crates installs, managed d
     echo ""
     echo "$yellow Phase 4: Cleaning application data directories...$normal"
     set -l app_dirs \
-        ~/.local/share/nvim \
-        ~/.cache/nvim \
-        ~/.local/state/nvim \
         ~/.local/share/alacritty \
         ~/.cache/alacritty \
         ~/.local/share/bat \
@@ -135,12 +132,10 @@ function chezmoi-cleanup --description "Nuke all brew/crates installs, managed d
         ~/.cache/starship \
         ~/.cache/chezmoi \
         ~/.tmux \
-        ~/.config/nvim \
         ~/.config/alacritty \
         ~/.config/tmux \
         ~/.config/fish \
-        ~/.config/starship.toml \
-        ~/.config/sesh
+        ~/.config/starship.toml
 
     for dir in $app_dirs
         if test -e $dir
@@ -205,8 +200,7 @@ function chezmoi-cleanup --description "Nuke all brew/crates installs, managed d
     echo "$yellow Next steps:$normal"
     echo "  1. Restart your terminal/shell"
     echo "  2. Verify installations with: brew --version && cargo --version"
-    echo "  3. Open nvim - it will install plugins automatically"
-    echo "  4. Check that all your dotfiles are in place"
+    echo "  3. Check that all your dotfiles are in place"
 
     return 0
 end

@@ -4,7 +4,7 @@ Built by `.github/workflows/build-dev-images.yml` and pushed to
 `ghcr.io/jesserobertson/<name>` on changes to `containers/**` or the dotfiles.
 
 The design: **small immutable bases, with the tooling layered on when you want it.** Most of what
-you reach for (fish, helix, neovim, ripgrep, the dotfiles) is distro-independent, so it lives in one
+you reach for (fish, helix, ripgrep, the dotfiles) is distro-independent, so it lives in one
 `dev-tools` image instead of being baked into every base. Rust work mostly doesn't need a container
 at all (it's just a binary); these images are for the GPU/deep-learning toolchain, WSL and CI.
 

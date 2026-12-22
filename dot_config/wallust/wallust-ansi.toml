@@ -10,4 +10,3 @@ check_contrast = true
 [templates]
 alacritty = { template = "alacritty.toml", target = "~/.config/alacritty/colors.toml" }
 helix     = { template = "helix.toml",     target = "~/.config/helix/themes/wallust-base.toml" }
-nvim      = { template = "nvim.lua",       target = "~/.config/nvim/lua/wallust_palette.lua" }

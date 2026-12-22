@@ -142,9 +142,7 @@ Chezmoi uses special prefixes to control how files are processed:
 │   ├── powershell/                   # PowerShell profile and functions (Windows)
 │   ├── alacritty/                    # Terminal emulator
 │   ├── bat/                          # Syntax highlighter
-│   ├── nvim/                         # Neovim configuration
 │   ├── tmux/                         # Tmux config
-│   ├── sesh/                         # Tmux session manager
 │   ├── starship.toml                 # Starship prompt
 │   └── executable_start-terminal.sh.tmpl
 │
@@ -265,7 +263,7 @@ environment variables (set before running `chezmoi apply`/`chezmoi init`):
 
 | Tier | Packages | Default behavior | Controlled by |
 |------|----------|-------------------|----------------|
-| **Core** | Shell/dev essentials — `bat`, `chezmoi`, `direnv`, `eza`, `fd`, `fish`, `fzf`, `git`, `git-delta`, `gh`, `jq`, `just`, `neovim`, `pixi`, `ripgrep`, `starship`, `tmux`, `zoxide`, etc. (Windows equivalents via scoop: `starship`, `zoxide`, `fzf`, `ripgrep`, `fd`, `bat`, `delta`, `yq`, `helix`, `gh`, `aws`, `pixi`, ...) | Always installed | — |
+| **Core** | Shell/dev essentials — `bat`, `chezmoi`, `direnv`, `eza`, `fd`, `fish`, `fzf`, `git`, `git-delta`, `gh`, `jq`, `just`, `pixi`, `ripgrep`, `starship`, `tmux`, `zoxide`, etc. (Windows equivalents via scoop: `starship`, `zoxide`, `fzf`, `ripgrep`, `fd`, `bat`, `delta`, `yq`, `helix`, `gh`, `aws`, `pixi`, ...) | Always installed | — |
 | **Heavy CLI tools** | `awscli`, `bats-core`, `cmake`, `coreutils`, `gnupg`, `htop`, `juliaup`, `llm`, `openjdk`, `pandoc`, `roborev` | Installed on a real machine; skipped in Docker containers or CI | `HOMEBREW_SKIP_HEAVY=1` to skip (CI-only knob — you shouldn't need this) |
 | **Heavy toolchains** | `llvm`, `nodejs`, `golang`, `ghcup`, `rustup` | Skipped everywhere by default, even on a real machine, since they're slow and not always needed right after a fresh apply | `DOTFILES_FULL_INSTALL=1` to install |
 
@@ -299,7 +297,7 @@ Manages system packages, GUI applications, and programming languages:
 
 - **Programming languages**: Node.js, Go, Rust (rustup), LLVM/GHC (ghcup) — heavy toolchains, opt-in via `DOTFILES_FULL_INSTALL=1` (see [Light vs. Heavy Installs](#light-vs-heavy-installs)); Julia (juliaup) installs by default
 - **Core CLI tools**: bat, eza, fd, fzf, ripgrep, chezmoi, direnv, fish, git
-- **Development tools**: awscli, gcloud, jq, neovim, pixi, terraform, packer
+- **Development tools**: awscli, gcloud, jq, pixi, terraform, packer
 - **Desktop applications**: Alacritty, Claude Code, Raycast (macOS only)
 - **Fonts**: Fira Code, Fira Code Nerd Font, Fira Mono Nerd Font
 - **System dependencies**: coreutils, gnupg, openssl
@@ -357,7 +355,7 @@ Manages Fish shell plugins:
 
 #### Development Tools
 
-- **Neovim**: LazyVim-based configuration with custom language support
+- **Helix**: Editor config and wallust-generated themes
 - **Tmux**: Single portable `tmux.conf` shared by tmux and psmux (no plugins or scripts)
 - **Git**: 1Password-integrated configuration for secure credential management
 - **Starship**: Customized prompt with extensive icon configuration
@@ -365,7 +363,6 @@ Manages Fish shell plugins:
 #### Terminal & UI
 
 - **Alacritty**: Private templated config with 145+ color themes
-- **Sesh**: Session manager with predefined workspace layouts
 
 ## Platform-Specific Features
 
@@ -411,7 +408,7 @@ $ chezmoi-cleanup
 This command will:
 1. Remove history files (bash, zsh, fish, vim, less)
 2. Clean temporary files (.DS_Store, temp files in Downloads/Desktop/cache)
-3. Remove application data directories (nvim, alacritty, bat, fish, tmux, starship, chezmoi)
+3. Remove application data directories (alacritty, bat, fish, tmux, starship, chezmoi)
 4. Clean package manager caches (Homebrew, Cargo, npm, pixi, Fisher)
 5. Clean log directories
 
@@ -569,7 +566,7 @@ Checks Homebrew, installed packages (via `packages/brewfile.tmpl`), dotfiles, an
 
 | Image | Size | Notes |
 |-------|------|-------|
-| `dev-tools` | ~0.85 GB | The tooling as a layer: Homebrew prefix + fish, helix, neovim, ripgrep, ... + a dotfiles snapshot. Distro-independent. |
+| `dev-tools` | ~0.85 GB | The tooling as a layer: Homebrew prefix + fish, helix, ripgrep, ... + a dotfiles snapshot. Distro-independent. |
 | `fedora-dev` | ~1 GB | Plain Fedora 44 + compilers and build tools. No personal tooling baked in. |
 | `fedora-dev-cuda` | ~5 GB | `fedora-dev` + a slim CUDA 13 dev toolkit for deep learning (no driver; WSL supplies it) |
 | `ubuntu-dev-cuda` | | `nvidia/cuda` on Ubuntu 24.04, tooling baked in (previously `cuda-dev`) |
@@ -629,13 +626,13 @@ safe_add_path() {
 
 ### Terminal Startup Chain
 
-`start-terminal.sh` implements intelligent fallback:
+`start-terminal.sh` launches fish, falling back to zsh when fish isn't installed:
 
 ```
-sesh (session manager) → tmux → fish → zsh
+fish → zsh
 ```
 
-This ensures a consistent terminal experience with session management.
+tmux is not started automatically; run `tmux new-session -A -s main` when you want it.
 
 ### 1Password Integration
 

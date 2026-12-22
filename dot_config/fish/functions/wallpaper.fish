@@ -85,5 +85,5 @@ function wallpaper --description 'Set the sway wallpaper and re-theme everything
     end
     # alacritty watches its config imports, so it updates by itself
 
-    echo "Done. Restart nvim to pick up its new palette."
+    echo "Done."
 end

@@ -2,7 +2,7 @@
 #
 # dev-tools: the standard dev tooling as a self-contained layer, independent of
 # any particular distro image. The image's ROOT is the content of /home/linuxbrew:
-#   /.linuxbrew/          Homebrew + the tools below (bat, fish, helix, neovim, ripgrep, ...)
+#   /.linuxbrew/          Homebrew + the tools below (bat, fish, helix, ripgrep, ...)
 #   /devtools/init.sh     source it to put the tools on PATH and apply the dotfiles
 #   /devtools/dotfiles/   snapshot of this repo (chezmoi source) from build time
 #
@@ -34,7 +34,7 @@ ENV HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ANALYTICS=1 HOMEBREW_NO_ENV_HINTS=1
 USER linuxbrew
 RUN NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-ARG TOOLS="bat bat-extras chezmoi direnv eza fd fish fisher fzf gh git-delta helix jq just neovim pixi ripgrep starship tig tmux zoxide"
+ARG TOOLS="bat bat-extras chezmoi direnv eza fd fish fisher fzf gh git-delta helix jq just pixi ripgrep starship tig tmux zoxide"
 # One layer: install, then drop download caches. (The gc is a leftover; Homebrew's
 # .git is removed outright in a later step.)
 RUN brew install ${TOOLS} && \

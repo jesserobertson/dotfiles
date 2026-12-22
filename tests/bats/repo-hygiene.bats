@@ -20,10 +20,6 @@ REPO_ROOT="$(cd "$(dirname "$BATS_TEST_FILENAME")/../.." && pwd)"
     [ -e "$REPO_ROOT/dot_config/fish/conf.d/git-abbrs.fish" ]
 }
 
-@test "dot_config/nvim/init.lua exists" {
-    [ -e "$REPO_ROOT/dot_config/nvim/init.lua" ]
-}
-
 @test "dot_config/tmux/tmux.conf exists" {
     [ -e "$REPO_ROOT/dot_config/tmux/tmux.conf" ]
 }

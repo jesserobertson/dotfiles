@@ -13,6 +13,5 @@ sway         = { template = "sway",              target = "~/.config/sway/colors
 waybar       = { template = "waybar.css",        target = "~/.config/waybar/colors.css" }
 tmux         = { template = "tmux.conf",         target = "~/.config/tmux/colors.conf" }
 helix-accent = { template = "helix-accent.toml", target = "~/.config/helix/themes/wallust.toml" }
-nvim-accent  = { template = "nvim-accent.lua",   target = "~/.config/nvim/lua/wallust_accent.lua" }
 alacritty-bg = { template = "alacritty-bg.toml", target = "~/.config/alacritty/colors-image.toml" }
 swaylock     = { template = "swaylock",          target = "~/.config/swaylock/config" }
