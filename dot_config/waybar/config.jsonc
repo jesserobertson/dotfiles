@@ -23,8 +23,7 @@
         "backlight",
         "sway/language",
         "battery",
-        "clock",
-        "tray"
+        "clock"
     ],
     "sway/mode": {
         "format": "<span style=\"italic\">{}</span>"
@@ -48,9 +47,6 @@
         "signal": 8,
         "interval": 30,
         "on-click": "~/.local/bin/caffeine toggle"
-    },
-    "tray": {
-        "spacing": 10
     },
     "clock": {
         "format": "󰅐 {:%H:%M}",

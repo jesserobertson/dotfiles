@@ -106,7 +106,6 @@ window#waybar.empty #window {
 #network,
 #pulseaudio,
 #wireplumber,
-#tray,
 #mode,
 #custom-caffeine,
 #scratchpad,
@@ -209,15 +208,6 @@ window#waybar.empty #window {
 #custom-caffeine.activated {
     background-color: @alt;
     color: @bg;
-}
-
-#tray > .passive {
-    -gtk-icon-effect: dim;
-}
-
-#tray > .needs-attention {
-    -gtk-icon-effect: highlight;
-    background-color: @urgent;
 }
 
 label:focus {
