@@ -103,3 +103,11 @@ jobs:
           tags: ${{ steps.vars.outputs.tags }}
           cache-from: type=gha,scope=${{ matrix.cache_from }}
           cache-to: ${{ matrix.cache_to == 'true' && format('type=gha,mode=max,scope={0}', matrix.image) || '' }}
+
+      # Compile/link checks (no GPU needed). The image is already pushed by now,
+      # so a failure here flags a bad :latest rather than preventing it.
+      - name: Check CUDA toolchain in the built image
+        if: matrix.cuda_kind == 'fedora'
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE/containers/fedora-dev/check-cuda.sh:/check-cuda.sh:ro" \
+            ghcr.io/jesserobertson/${{ matrix.image }}:latest bash /check-cuda.sh

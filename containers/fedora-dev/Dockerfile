@@ -54,16 +54,29 @@ RUN chsh -s /usr/bin/fish root && \
 
 FROM fedora-dev AS fedora-dev-cuda
 
-# NVIDIA's Fedora repo currently carries CUDA 13.x only. Pass the dnf package
-# suffix (e.g. 13-5 for cuda-toolkit-13-5). Toolkit only: never install the
-# driver packages (cuda, nvidia-driver*) here, they would shadow the WSL driver.
+# NVIDIA's Fedora repo currently carries CUDA 13.x only. CUDA_VERSION is the dnf
+# suffix (13-5 = cuda-toolkit-13-5). Never install the driver packages (cuda,
+# nvidia-driver*) here: they would shadow the WSL driver.
+#
+# CUDA_PACKAGES is a deep-learning development set (~4 GB instead of the ~9 GB
+# cuda-toolkit meta-package; image 7.6 GB vs 12.5 GB): the compiler, headers and math-library dev packages
+# needed to build custom kernels and PyTorch/JAX extensions, plus CUPTI/NVTX for
+# profiling hooks. Left out: Nsight Systems/Compute, NPP, GPUDirect Storage,
+# cuda-gdb. cuDNN and NCCL aren't in NVIDIA's Fedora repo; PyTorch/JAX wheels
+# bring their own. For everything: --build-arg CUDA_PACKAGES=cuda-toolkit
 ARG CUDA_VERSION=13-5
 ARG FEDORA_VERSION=44
+ARG CUDA_PACKAGES="cuda-nvcc cuda-cudart-devel cuda-driver-devel cuda-nvrtc-devel \
+    cuda-nvml-devel cuda-profiler-api cuda-cupti cuda-nvtx cuda-cuobjdump cuda-nvdisasm \
+    cuda-sanitizer libcublas-devel libcusparse-devel libcusolver-devel libcufft-devel \
+    libcurand-devel libnvjitlink-devel"
 RUN dnf config-manager addrepo \
         --from-repofile=https://developer.download.nvidia.com/compute/cuda/repos/fedora${FEDORA_VERSION}/x86_64/cuda-fedora${FEDORA_VERSION}.repo && \
-    dnf install -y cuda-toolkit-${CUDA_VERSION} && \
+    dnf install -y $(for p in ${CUDA_PACKAGES}; do printf '%s-%s ' "$p" "${CUDA_VERSION}"; done) && \
     dnf clean all
 
-# /usr/lib/wsl/lib holds libcuda.so when running under WSL2
+# /usr/lib/wsl/lib holds libcuda.so when running under WSL2. CUDA_HOME is what
+# PyTorch's cpp_extension, flash-attn, etc. look for.
+ENV CUDA_HOME=/usr/local/cuda
 ENV PATH="/usr/local/cuda/bin:$PATH"
 ENV LD_LIBRARY_PATH="/usr/local/cuda/lib64:/usr/lib/wsl/lib"

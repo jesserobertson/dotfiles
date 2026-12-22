@@ -569,7 +569,7 @@ Checks Homebrew, installed packages (via `packages/brewfile.tmpl`), dotfiles, an
 |-------|------|-------|
 | `ubuntu-dev-cuda` | `nvidia/cuda` on Ubuntu 24.04 | Previously `cuda-dev` |
 | `fedora-dev` | Fedora 44 toolbox | Headless: same dev tooling as the sway-dev image, no desktop |
-| `fedora-dev-cuda` | `fedora-dev` | Adds the NVIDIA CUDA toolkit (no driver; WSL supplies it) |
+| `fedora-dev-cuda` | `fedora-dev` | Adds a slim CUDA 13 dev toolkit for deep learning (no driver; WSL supplies it) |
 
 See [containers/README.md](containers/README.md) for building, using them in WSL, and CUDA notes.
 
