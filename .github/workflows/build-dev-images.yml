@@ -1,0 +1,105 @@
+name: Build dev base images
+
+# ubuntu-dev-cuda  Ubuntu 24.04 + CUDA (nvidia/cuda base)
+# fedora-dev       Fedora toolbox + dev tooling + dotfiles
+# fedora-dev-cuda  fedora-dev + NVIDIA CUDA toolkit
+# Each is pushed to ghcr.io/jesserobertson/<name>.
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - containers/**
+      - .github/workflows/build-dev-images.yml
+      - dot_config/**
+      - dot_bashrc.tmpl
+      - dot_gitconfig.tmpl
+  workflow_dispatch:
+    inputs:
+      ubuntu_cuda_version:
+        description: CUDA version for ubuntu-dev-cuda (nvidia/cuda tag)
+        default: "12.8.0"
+        required: false
+      fedora_cuda_version:
+        description: CUDA toolkit dnf suffix for fedora-dev-cuda (13-5 = cuda-toolkit-13-5)
+        default: "13-5"
+        required: false
+
+jobs:
+  build:
+    name: Build and push ghcr.io/jesserobertson/${{ matrix.image }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: ubuntu-dev-cuda
+            context: containers/ubuntu-dev-cuda
+            target: ""
+            cuda_kind: ubuntu
+            cache_from: ubuntu-dev-cuda
+            cache_to: "true"
+          - image: fedora-dev
+            context: containers/fedora-dev
+            target: fedora-dev
+            cuda_kind: none
+            cache_from: fedora-dev
+            cache_to: "true"
+          - image: fedora-dev-cuda
+            context: containers/fedora-dev
+            target: fedora-dev-cuda
+            cuda_kind: fedora
+            # Reuse fedora-dev's cached layers, but don't export the ~9 GB CUDA
+            # layers: the repo-wide Actions cache is capped at 10 GB and would
+            # evict everything else.
+            cache_from: fedora-dev
+            cache_to: "false"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # The CUDA images are 10+ GB and the runner has little free disk
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force
+          df -h /
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Resolve tags and build args
+        id: vars
+        env:
+          UBUNTU_CUDA: ${{ github.event.inputs.ubuntu_cuda_version || '12.8.0' }}
+          FEDORA_CUDA: ${{ github.event.inputs.fedora_cuda_version || '13-5' }}
+        run: |
+          image="ghcr.io/jesserobertson/${{ matrix.image }}"
+          tags="$image:latest"
+          case "${{ matrix.cuda_kind }}" in
+            ubuntu) args="CUDA_VERSION=$UBUNTU_CUDA"; tags="$tags"$'\n'"$image:cuda$UBUNTU_CUDA" ;;
+            fedora) args="CUDA_VERSION=$FEDORA_CUDA"; tags="$tags"$'\n'"$image:cuda$FEDORA_CUDA" ;;
+            *)      args="" ;;
+          esac
+          {
+            echo "build_args<<EOF"; echo "$args"; echo "EOF"
+            echo "tags<<EOF"; echo "$tags"; echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          target: ${{ matrix.target }}
+          push: true
+          build-args: ${{ steps.vars.outputs.build_args }}
+          tags: ${{ steps.vars.outputs.tags }}
+          cache-from: type=gha,scope=${{ matrix.cache_from }}
+          cache-to: ${{ matrix.cache_to == 'true' && format('type=gha,mode=max,scope={0}', matrix.image) || '' }}
