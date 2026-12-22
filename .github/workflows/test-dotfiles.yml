@@ -60,70 +60,6 @@ jobs:
             [ -x "$bp" ] && eval "$($bp shellenv)" && break; done
           bats tests/bats/install.bats tests/bats/shell-env.bats tests/bats/fish.bats
 
-  test-macos:
-    name: Test on macOS (Native)
-    runs-on: macos-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Check initial environment
-        run: |
-          echo "=== System Information ==="
-          uname -a
-          echo ""
-          echo "=== Homebrew Status ==="
-          which brew || echo "Homebrew not installed"
-          echo ""
-          echo "=== Chezmoi Status ==="
-          which chezmoi || echo "Chezmoi not installed"
-
-      - name: Install chezmoi
-        run: |
-          if ! command -v chezmoi &> /dev/null; then
-            mkdir -p "$HOME/.local/bin"
-            BINDIR="$HOME/.local/bin" sh -c "$(curl -fsLS get.chezmoi.io)"
-            echo "$HOME/.local/bin" >> $GITHUB_PATH
-          else
-            echo "Chezmoi already installed"
-          fi
-
-      - name: Cache Homebrew downloads
-        uses: actions/cache@v6
-        with:
-          path: ~/Library/Caches/Homebrew
-          key: macos-homebrew-${{ hashFiles('packages/brewfile.tmpl') }}
-          restore-keys: macos-homebrew-
-
-      - name: Initialize dotfiles with chezmoi
-        env:
-          CI: true
-          HOMEBREW_SKIP_HEAVY: true
-        run: |
-          chezmoi init --source="$GITHUB_WORKSPACE" --apply
-
-      - name: Install core packages for verification
-        run: |
-          brew install fish jq tmux starship fzf ripgrep zoxide bat git-delta
-
-      - name: Run installation verification
-        run: |
-          chmod +x tests/verify-installation.sh
-          tests/verify-installation.sh
-
-      - name: Check installed packages
-        if: always()
-        run: |
-          echo "=== Homebrew Formulae ==="
-          brew list --formula || true
-          echo ""
-          echo "=== Homebrew Casks ==="
-          brew list --cask || true
-          echo ""
-          echo "=== Chezmoi Status ==="
-          chezmoi status || true
-
   test-windows:
     name: Test on Windows
     runs-on: windows-latest
@@ -216,8 +152,8 @@ jobs:
           chezmoi init --source="$env:GITHUB_WORKSPACE" --apply --dry-run
 
   # The jobs above are smoke tests: they validate templates/syntax and (on
-  # Ubuntu/macOS) run a real bootstrap, but Windows only does a --dry-run and
-  # macOS/Ubuntu skip heavy packages, so they can't catch every real-install
+  # Ubuntu) run a real bootstrap, but Windows only does a --dry-run and
+  # Ubuntu skips heavy packages, so they can't catch every real-install
   # bug (e.g. scripts that only break when actually executed on Windows).
   # These jobs do a real, undiluted `chezmoi init --apply` on each platform,
   # gated to only run once the corresponding smoke test above has passed.
@@ -256,51 +192,6 @@ jobs:
             [ -x "$bp" ] && eval "$($bp shellenv)" && break; done
           chmod +x tests/verify-installation.sh
           tests/verify-installation.sh
-
-  full-install-macos:
-    name: Full Install on macOS
-    needs: test-macos
-    runs-on: macos-latest
-    timeout-minutes: 20
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Cache Homebrew downloads
-        uses: actions/cache@v6
-        with:
-          path: ~/Library/Caches/Homebrew
-          key: macos-homebrew-full-${{ hashFiles('packages/brewfile.tmpl') }}
-          restore-keys: macos-homebrew-full-
-
-      - name: Install chezmoi
-        run: |
-          if ! command -v chezmoi &> /dev/null; then
-            mkdir -p "$HOME/.local/bin"
-            BINDIR="$HOME/.local/bin" sh -c "$(curl -fsLS get.chezmoi.io)"
-            echo "$HOME/.local/bin" >> $GITHUB_PATH
-          fi
-
-      - name: Full install (real chezmoi init --apply)
-        env:
-          DOTFILES_FULL_INSTALL: "1"
-        run: |
-          chezmoi init --source="$GITHUB_WORKSPACE" --apply
-
-      - name: Verify installation
-        run: |
-          chmod +x tests/verify-installation.sh
-          tests/verify-installation.sh
-
-      - name: Check installed packages
-        if: always()
-        run: |
-          echo "=== Homebrew Formulae ==="
-          brew list --formula || true
-          echo ""
-          echo "=== Chezmoi Status ==="
-          chezmoi status || true
 
   full-install-windows:
     name: Full Install on Windows

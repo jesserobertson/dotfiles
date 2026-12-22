@@ -511,10 +511,10 @@ The testing framework validates the **two-step setup** (dotfiles first, then too
 - ✅ **OS detection**: Platform-specific path handling
 - ✅ **Windows**: Pester tests for PowerShell functions, chezmoi dry-run
 
-These are smoke tests: Windows only does a `--dry-run` and macOS/Ubuntu skip
+These are smoke tests: Windows only does a `--dry-run` and Ubuntu skips
 heavy packages, so they can't catch bugs that only surface when scripts
-actually execute for real. Once these smoke tests pass, `full-install-ubuntu`,
-`full-install-macos`, and `full-install-windows` run a real, undiluted
+actually execute for real. Once these smoke tests pass, `full-install-ubuntu`
+and `full-install-windows` run a real, undiluted
 `chezmoi init --apply` (with `DOTFILES_FULL_INSTALL=1`) on each platform.
 
 ### Test Architecture
