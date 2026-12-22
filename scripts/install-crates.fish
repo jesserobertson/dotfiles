@@ -33,6 +33,12 @@ end
 
 set CRATES (grep -v '^#' "$CRATES_FILE" | grep -v '^$' | sed 's/#.*//')
 
+# Linux-only extras
+set CRATES_LINUX (dirname (status filename))/../packages/cratefile.linux
+if test (uname) = Linux; and test -f "$CRATES_LINUX"
+    set CRATES $CRATES (grep -v '^#' "$CRATES_LINUX" | grep -v '^$' | sed 's/#.*//')
+end
+
 if test -z "$CRATES"
     echo "No crates to install"
     exit 0

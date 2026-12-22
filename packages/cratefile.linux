@@ -1,0 +1,6 @@
+# Linux-only crates, installed in addition to packages/cratefile (see scripts/install-crates.fish)
+# Same format: crate-name@version
+# wallust: palette generator for the sway/waybar/helix/alacritty theming
+wallust@3.5.1
+# sccache: shared compile cache for rustc
+sccache@0.22.0

@@ -109,6 +109,7 @@ Chezmoi uses special prefixes to control how files are processed:
 ├── packages/                         # Package definition files
 │   ├── brewfile.tmpl                 # Homebrew packages (cross-platform + macOS-only)
 │   ├── cratefile                     # Rust crates
+│   ├── cratefile.linux               # Linux-only Rust crates (wallust, sccache)
 │   ├── scoopfile                     # Scoop packages (Windows)
 │   └── wingetfile                    # Winget packages (Windows)
 │
@@ -303,7 +304,7 @@ Installs Rust-based CLI tools with pinned versions:
 - **Git tools**: git-delta, gitui
 - **Development**: tokei, cargo-watch, cargo-edit
 
-**Managed via**: `packages/cratefile`
+**Managed via**: `packages/cratefile` (plus `packages/cratefile.linux` for Linux-only crates)
 
 ### Pixi (Python Global Packages)
 
