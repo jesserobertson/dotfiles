@@ -1,6 +1,10 @@
 # dotfiles
 
-Managing my dotfiles using chezmoi. Supports macOS (Intel/ARM), Linux, and Windows.
+Managing my dotfiles using chezmoi. Daily driver is Fedora Sway Atomic, built as the
+[sway-dev](https://github.com/jesserobertson/sway-dev) image; Windows is also supported.
+
+> **macOS** (Intel/ARM) config is still here but **untested**: CI dropped its macOS jobs in
+> December 2026 and nothing is being run on a Mac. Expect to fix things up when going back to one.
 
 ## Quick Start
 
@@ -107,7 +111,6 @@ Chezmoi uses special prefixes to control how files are processed:
 ├── packages/                         # Package definition files
 │   ├── brewfile.tmpl                 # Homebrew packages (cross-platform + macOS-only)
 │   ├── cratefile                     # Rust crates
-│   ├── haskellfile                   # Haskell packages
 │   ├── scoopfile                     # Scoop packages (Windows)
 │   └── wingetfile                    # Winget packages (Windows)
 │
@@ -125,6 +128,14 @@ Chezmoi uses special prefixes to control how files are processed:
 │   ├── setup-powershell.ps1          # Wire $PROFILE (Windows)
 │
 ├── dot_config/
+│   ├── sway/                         # Sway window manager (Linux only)
+│   ├── waybar/                       # Status bar (Linux only)
+│   ├── kanshi/                       # Output/display profiles (Linux only)
+│   ├── swaylock/                     # Screen locker (Linux only)
+│   ├── wallust/                      # Wallpaper-derived colour themes (Linux only)
+│   ├── aerospace/                    # Tiling window manager (macOS only, untested)
+│   ├── helix/                        # Helix editor config + themes
+│   ├── fastfetch/                    # System info
 │   ├── fish/                         # Fish shell config and functions
 │   ├── bash/                         # Bash config; env.sh.tmpl is the single source of truth for env vars (zsh sources it)
 │   ├── zsh/                          # Zsh-specific config
@@ -148,7 +159,7 @@ The `chezmoi.toml` file provides variables to all templates:
 
 **Platform Detection:**
 ```toml
-osid = "darwin"  # or "linux-ubuntu"
+osid = "linux-fedora"  # or "linux-ubuntu", "darwin", "windows"
 ```
 
 **XDG Directory Structure:**
@@ -319,14 +330,6 @@ All packages are installed in `~/.local/share/pixi/bin` (`$PIXI_HOME/bin` — se
 above; PIXI_HOME redirects pixi away from its own un-redirected default) and automatically
 added to PATH.
 
-### Cabal (Haskell Packages)
-
-Installs Haskell libraries globally:
-
-- **Live coding**: tidal (TidalCycles for music)
-
-**Managed via**: `packages/haskellfile`
-
 ### Fisher (Fish Shell Plugins)
 
 Manages Fish shell plugins:
@@ -389,7 +392,7 @@ Automatically detects ARM vs x86_64 and adjusts paths accordingly.
 
 - **Homebrew-centric**: Use Homebrew for all package management to simplify dependencies
 - **Template-driven**: Single source of truth (`chezmoi.toml`) drives all configurations
-- **Cross-platform**: Same repository works on macOS (Intel/ARM) and Linux
+- **Cross-platform**: Same repository targets Linux and Windows (macOS config kept but untested)
 - **Security-focused**: Private files, 1Password integration, proper permissions
 - **Modular**: Configurations split into logical, maintainable pieces
 - **XDG-compliant**: Follows XDG Base Directory specification
@@ -451,12 +454,6 @@ make crates
 Edit `~/.local/share/pixi/manifests/pixi-global.toml` (`$PIXI_HOME/manifests/pixi-global.toml`) and run:
 ```sh
 make python
-```
-
-**Haskell packages:**
-Edit `packages/haskellfile` and run:
-```sh
-$ chezmoi apply
 ```
 
 **Fish plugins:**
