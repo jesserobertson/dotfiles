@@ -9,6 +9,9 @@ alias pretty prettybat
 # Add eza rather than ls
 alias ls eza
 
+# Use yq (mikefarah) in place of jq
+alias jq yq
+
 # Add and configure rip2
 alias rm "echo use 'rip' instead of 'rm'"
 alias rip "rip --graveyard $LOCAL/share/trash"
