@@ -80,6 +80,7 @@ Three jobs in `.github/workflows/test-dotfiles.yml`:
 | `run_onchange_after_02-install-crates.fish.tmpl` | cratefile hash | `cargo install` |
 | `run_onchange_after_03-install-extras.sh.tmpl` | pixi script hash | pixi global install |
 | `run_onchange_after_07-setup-powershell.ps1.tmpl` | — | wire `$PROFILE` (Windows only) |
+| `run_onchange_after_08-link-helix.ps1.tmpl` | link script hash | junction from `%APPDATA%\helix` to `~/.config/helix` (Windows only) |
 | `run_onchange_windows_install-packages.ps1.tmpl` | scoop+rust script+crate hash | Scoop + rustup-init.exe + cargo (Windows only) |
 
 Unix-only scripts and Windows-only scripts are mutually excluded via `.chezmoiignore.tmpl`'s

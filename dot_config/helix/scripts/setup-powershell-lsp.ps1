@@ -35,7 +35,7 @@ if (-not (Test-Path $versionDir)) {
 
     Write-Host "Downloading $($asset.name)..."
 
-    $guid = [guid]::
+    $guid = [guid]::NewGuid()
 
     $tempDir = Join-Path `
         ([System.IO.Path]::GetTempPath()) `

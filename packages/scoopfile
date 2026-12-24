@@ -15,6 +15,10 @@ main/bat
 main/delta
 main/yq
 main/helix
+main/marksman
+main/terraform-ls
+main/texlab
+main/tinymist
 
 # --- CLI tools ---
 main/gh

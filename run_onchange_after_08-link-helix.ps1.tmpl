@@ -1,0 +1,3 @@
+# Link %APPDATA%\helix to the chezmoi-managed ~/.config/helix (Windows only).
+# link-helix.ps1 hash: {{ include "scripts/link-helix.ps1" | sha256sum }}
+& "{{ .chezmoi.sourceDir }}/scripts/link-helix.ps1"
