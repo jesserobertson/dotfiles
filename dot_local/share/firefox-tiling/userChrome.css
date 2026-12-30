@@ -1,0 +1,10 @@
+/* Firefox in a tiling WM: sway's tabbed container does the tabbing (with the
+   One Tab Per Window extension, each tab is its own window), so hide Firefox's
+   own tab bar and the mouse-only nav buttons.
+   Approach: https://mrshll.uk/posts/firefox-tiling-wm-integration/ */
+#TabsToolbar,
+#back-button,
+#forward-button,
+#star-button-box {
+  display: none !important;
+}
