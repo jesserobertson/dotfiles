@@ -129,6 +129,9 @@ input type:keyboard {
     # Same launcher shortcut as on macOS/Windows
     bindsym Ctrl+space exec $menu
 
+    # 1Password quick access (search / autofill popup)
+    bindsym $mod+backslash exec 1password --quick-access
+
     # Lock the screen (swaylock uses the wallpaper + wallust colours from
     # ~/.config/swaylock/config, written by the `wallpaper` function)
     bindsym $mod+Escape exec swaylock -f
