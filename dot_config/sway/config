@@ -248,6 +248,13 @@ input type:keyboard {
     # If there are multiple scratchpad windows, this command cycles through them.
     bindsym $mod+minus scratchpad show
 #
+# Firefox (One Tab Per Window + userChrome.css, see run_after_04-link-firefox-chrome.sh.tmpl):
+# every tab is its own window, so keep Firefox's transient windows out of the
+# tabbed container. Press $mod+w on a Firefox window to make its container tabbed.
+#
+    for_window [app_id="firefox" title="^Picture-in-Picture$"] floating enable, sticky enable
+    for_window [app_id="firefox" title="^Library$"] floating enable
+#
 # Resizing containers:
 #
 mode "resize" {
