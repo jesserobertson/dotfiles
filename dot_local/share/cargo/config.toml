@@ -1,0 +1,8 @@
+# Link with mold: much lower peak memory than GNU ld (parallel cargo builds were
+# OOM-killing the sway session on 7.4G RAM). Linux-only; see .chezmoiignore.tmpl.
+# Goes through the cc driver (-fuse-ld needs gcc>=12 or clang); mold comes from brewfile.tmpl.
+[target.x86_64-unknown-linux-gnu]
+rustflags = ["-C", "link-arg=-fuse-ld=mold"]
+
+[target.aarch64-unknown-linux-gnu]
+rustflags = ["-C", "link-arg=-fuse-ld=mold"]

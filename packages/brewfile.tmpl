@@ -55,6 +55,7 @@ brew "git-delta"
 brew "gh"
 brew "jq"
 brew "just"
+brew "lstr"
 brew "openssl"
 brew "pixi"
 brew "readline"
@@ -65,6 +66,12 @@ brew "tmux"
 brew "yq"
 brew "zoxide"
 brew "zsh-completions"
+
+## BREWS - Linux-only
+{{ if eq .chezmoi.os "linux" }}
+# mold: low-memory linker used by dot_local/share/cargo/config.toml
+brew "mold"
+{{ end }}
 
 ## BREWS - not suitable for containers (heavy or host-only)
 {{ if not $skip_heavy }}

@@ -1,0 +1,40 @@
+{{- if ne .chezmoi.os "linux" -}}
+#!/bin/sh
+exit 0
+{{ end -}}
+#!/bin/sh
+# Install userChrome.css + user.js into the Flatpak Firefox profile.
+# Copies rather than symlinks: the Flatpak sandbox can't follow a link back
+# into ~/.local/share. Runs on every apply (cheap) so it still works if Firefox
+# had not created its profile the first time round.
+# userChrome.css hash: {{ include "dot_local/share/firefox-tiling/userChrome.css" | sha256sum }}
+# user.js hash: {{ include "dot_local/share/firefox-tiling/user.js" | sha256sum }}
+set -eu
+
+src="${XDG_DATA_HOME:-$HOME/.local/share}/firefox-tiling"
+app="$HOME/.var/app/org.mozilla.firefox"
+# Firefox 147+ uses XDG paths inside the sandbox; older builds used ~/.mozilla.
+root="${FIREFOX_PROFILE_ROOT:-$app/config/mozilla/firefox}"
+[ -f "$root/profiles.ini" ] || root="${FIREFOX_PROFILE_ROOT:-$app/.mozilla/firefox}"
+
+if [ ! -f "$root/profiles.ini" ]; then
+    echo "firefox-tiling: no Flatpak Firefox profile yet; launch Firefox once, then run 'chezmoi apply'." >&2
+    exit 0
+fi
+
+# The profile Firefox actually uses is the Default= of the [Install...] section;
+# fall back to the first Default=1 profile.
+rel=$(awk -F= '/^\[Install/{i=1;next} /^\[/{i=0} i&&$1=="Default"{print $2; exit}' "$root/profiles.ini")
+if [ -z "$rel" ]; then
+    rel=$(awk -F= '/^Path=/{p=$2} /^Default=1/{print p; exit}' "$root/profiles.ini")
+fi
+if [ -z "$rel" ] || [ ! -d "$root/$rel" ]; then
+    echo "firefox-tiling: could not find the default profile in $root/profiles.ini" >&2
+    exit 0
+fi
+
+profile="$root/$rel"
+mkdir -p "$profile/chrome"
+install -m 644 "$src/userChrome.css" "$profile/chrome/userChrome.css"
+install -m 644 "$src/user.js" "$profile/user.js"
+echo "firefox-tiling: installed into $profile (restart Firefox to apply)"
