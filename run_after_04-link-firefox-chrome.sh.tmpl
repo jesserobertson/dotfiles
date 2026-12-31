@@ -1,7 +1,7 @@
 {{- if ne .chezmoi.os "linux" -}}
 #!/bin/sh
 exit 0
-{{- end }}
+{{ end -}}
 #!/bin/sh
 # Install userChrome.css + user.js into the Flatpak Firefox profile.
 # Copies rather than symlinks: the Flatpak sandbox can't follow a link back
